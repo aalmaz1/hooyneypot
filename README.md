@@ -8,10 +8,10 @@
 
 - Event stream, category filters, hourly activity and popular targets.
 - EN/RU interface with saved language preference; clearly labeled, browser-only **Demo mode**.
-- Decoys for configuration files, WordPress, admin panels and backups — no vulnerable applications, command execution or real authentication.
+- 29 canonical decoy targets for configuration files, WordPress, admin panels, backups, service discovery and API documentation — no vulnerable applications, command execution or real authentication.
 - Static research pages, search/social metadata, sitemap and a genuine 404 fallback.
 
-**A request is not proof of an attack.** Events are requests, not unique attackers; country information is approximate. Normal dashboard/API visits and unknown paths are not recorded.
+**A request is not proof of an attack.** Events are requests, not unique attackers; country information is approximate. Normal dashboard/API visits are not recorded. Eligible unknown 404 routes are labeled **Unclassified**, not attacks; their paths are replaced with `/[unclassified]`.
 
 ```text
 Decoy request → Pages Function → classifier → D1 → safe 404 response
@@ -68,7 +68,7 @@ Refresh the dashboard to see your event. Tests cover request handling, budget-qu
 | Stored | Timestamp, category, canonical target, allowlisted method and country code |
 | Not collected by the app | IPs, User-Agent, query strings, bodies, credentials, cookies, authorization headers or arbitrary path suffixes |
 | Dashboard | Latest 80 events within seven days; 24-hour statistics; polls every 30 seconds in visible tabs |
-| Recording budget | **5,000 events per UTC day**; API reports when exceeded |
+| Recording budget | **5,000 events per UTC day**, including at most **250 unclassified events**; API reports when the global budget is exceeded |
 | Retention | Old events excluded after seven days; deleted on the next decoy request, not on a schedule; D1 backups are separate |
 
 **The budget does not cap Functions/D1 calls or costs.** Monitor usage, configure available rate limiting and keep Cloudflare protections enabled. Upstream blocks and storage failures can hide events; Cloudflare may process additional data under its policies. Manual tests also appear publicly. Do not flood the service or send real secrets.

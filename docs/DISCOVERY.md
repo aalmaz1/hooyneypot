@@ -9,7 +9,7 @@ Production URL: https://hooyneypot.pages.dev/
 - A sitemap listing only the dashboard and educational pages.
 - robots.txt allows educational pages, requests that compliant crawlers avoid the API and selected traps, and advertises the sitemap. Robots directives are requests, not access controls; they do not force indexing or attract bots.
 - API and decoy responses carry `X-Robots-Tag: noindex, nofollow`. Actual decoys are not promoted as indexable content.
-- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s.
+- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted under a redacted label with a 250-per-day sub-budget; asset/API misses are excluded.
 - Internal links between the dashboard and documentation. Static documentation/sitemap routes bypass Functions to avoid unnecessary compute.
 
 ## Owner actions after deployment

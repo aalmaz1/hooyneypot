@@ -4,7 +4,7 @@ let language = 'en';
 try { language = supportedLanguage(localStorage.getItem('hooyneypot-language')); } catch { /* Storage may be disabled. */ }
 const t = text => translate(text, language);
 const locale = () => localeFor(language);
-const categories = { secrets: 'Secret probes', cms: 'CMS probes', login: 'Login panel', files: 'File probes' };
+const categories = { secrets: 'Secret probes', cms: 'CMS probes', login: 'Login panel', files: 'File probes', services: 'Service discovery', api: 'API discovery', config: 'Configuration probes', unknown: 'Unclassified request' };
 let regions = new Intl.DisplayNames([language], { type: 'region' });
 let disconnected = false;
 let demo = false, filter = 'all', data = null, loading = false;

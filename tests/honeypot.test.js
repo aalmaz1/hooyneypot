@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, record, DAILY_LIMIT } from '../lib/honeypot.js';
+import { classify, record, DAILY_LIMIT, UNKNOWN_LIMIT, EXACT_DECOYS, isUnknownCandidate } from '../lib/honeypot.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequest as api } from '../functions/api/events.js';
 test('classifies canonical targets without retaining user-controlled suffixes', () => {
@@ -27,6 +27,39 @@ test('database writes are bounded and contain no raw identifiers', async () => {
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(statements) { queries.push(...statements); } };
   await record(db, { category: 'secrets', target: '/.env', method: 'GET', country: 'DE' }, 1780000000);
   assert.equal(queries.length, 4);
-  assert.equal(queries[2].args[1], DAILY_LIMIT + 1);
-  assert.equal(queries[3].args.at(-1), DAILY_LIMIT);
+  assert.equal(queries[2].args.at(-1), DAILY_LIMIT + 1);
+  assert.equal(queries[3].args[6], DAILY_LIMIT);
+});
+
+test('expanded decoys have fixed categories and never retain arbitrary suffixes', () => {
+  for (const [path, category] of Object.entries(EXACT_DECOYS)) {
+    assert.deepEqual(classify(path.toUpperCase() + '/'), { target: path, category });
+    assert.equal(classify(path + '/private-token'), null);
+  }
+  assert.equal(Object.keys(EXACT_DECOYS).length + 8, 29);
+});
+
+test('unknown collection excludes site content, API routes and asset misses', () => {
+  for (const path of ['/', '/experiment', '/experiment.html', '/decoys/missing', '/api/events', '/api/private-token', '/favicon.ico', '/app.js', '/assets/font.woff2', '/robots.txt', '/sitemap.xml']) assert.equal(isUnknownCandidate(path), false, path);
+  assert.equal(isUnknownCandidate('/unrecognized/private-token'), true);
+});
+
+test('unknown events preserve fallback response and redact raw paths', async () => {
+  const queries = [];
+  const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries.push(...s); } };
+  const fallback = new Response('Safe 404', { status: 404 });
+  const response = await middleware({ request: new Request('https://example.test/unrecognized/SECRET?token=SECRET'), env: { DB: db }, next: () => fallback });
+  assert.equal(response, fallback);
+  assert.equal(queries.length, 5);
+  assert.equal(queries[2].args[1], UNKNOWN_LIMIT + 1);
+  assert.ok(!JSON.stringify(queries).includes('SECRET'));
+  assert.ok(JSON.stringify(queries).includes('/[unclassified]'));
+});
+
+test('unknown collection never records successful pages or asset/API misses', async () => {
+  for (const [path, status] of [['/unrecognized', 200], ['/app.js', 404], ['/api/missing', 404]]) {
+    const fallback = new Response('', { status });
+    const response = await middleware({ request: new Request('https://example.test' + path), env: { DB: { batch() { assert.fail('must not write'); } } }, next: () => fallback });
+    assert.equal(response, fallback);
+  }
 });
