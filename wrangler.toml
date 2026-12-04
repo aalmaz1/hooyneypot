@@ -1,0 +1,9 @@
+name = "hooyneypot"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hooyneypot"
+database_id = "07f59c43-a4d5-494f-81f1-4a10a7ada7bf"
+migrations_dir = "migrations"

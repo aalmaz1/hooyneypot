@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /wp-login.php
+Disallow: /.env
+Disallow: /.git/config
