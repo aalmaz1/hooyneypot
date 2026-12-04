@@ -1,0 +1,20 @@
+{
+  "name": "hooyneypot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --ip 0.0.0.0",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "db:local": "wrangler d1 migrations apply hooyneypot --local",
+    "deploy": "npm run build && wrangler pages deploy public",
+    "predev": "npm run build",
+    "pretest": "npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "linkedom": "^0.18.15",
+    "wrangler": "^4.0.0"
+  }
+}
