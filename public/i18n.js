@@ -1,4 +1,11 @@
 export const messages = {
+  "Hooyneypot — Live Web Honeypot & Scanner Activity": "Hooyneypot — веб-ханипот и активность сканеров",
+  "Explore a public web honeypot dashboard: recorded scanner requests, secret probes, source countries and activity charts. Safe decoys, no command execution.": "Публичный веб-ханипот: журнал запросов к приманкам, поиск секретов, страны источников и графики активности. Без выполнения команд.",
+  "About the experiment": "Об эксперименте",
+  "Decoy field guide": "Справочник приманок",
+  "Data & privacy": "Данные и приватность",
+  "Source code": "Исходный код",
+  "Research resources": "Материалы исследования",
   "/ less guesswork, more observation": "/ меньше догадок, больше наблюдений",
   "Hooyneypot — observing the noise": "Hooyneypot — наблюдая за шумом",
   "An open observatory for automated web scanning. Safe decoys, real events.": "Открытая лаборатория наблюдения за автоматическим веб-сканированием. Безопасные приманки и реальные события.",

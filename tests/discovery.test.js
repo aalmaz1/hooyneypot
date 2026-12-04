@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { parseHTML } from 'linkedom';
+import { onRequest } from '../functions/_middleware.js';
+import { json } from '../lib/honeypot.js';
+const origin = 'https://hooyneypot.pages.dev';
+const pages = [['index.html', '/'], ['experiment.html', '/experiment'], ['decoys.html', '/decoys']];
+const read = name => readFile(new URL(`../public/${name}`, import.meta.url), 'utf8');
+
+test('public landing pages have distinct, coherent crawlable metadata and content', async () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const [file, path] of pages) {
+    const { document } = parseHTML(await read(file));
+    const title = document.querySelector('title').textContent;
+    const description = document.querySelector('meta[name="description"]').content;
+    titles.add(title); descriptions.add(description);
+    assert.ok(title.length > 15);
+    assert.ok(description.length > 60);
+    assert.equal(document.querySelectorAll('h1').length, 1);
+    assert.equal(document.querySelector('link[rel="canonical"]').getAttribute('href'), origin + path);
+    assert.equal(document.querySelector('meta[property="og:url"]').content, origin + path);
+    assert.equal(document.querySelector('meta[property="og:title"]').content, title);
+    assert.equal(document.querySelector('meta[name="twitter:description"]').content, description);
+    assert.ok(document.querySelector('a[href="/experiment"]'));
+    assert.ok(document.querySelector('a[href="/decoys"]'));
+    if (path !== '/') {
+      assert.ok(document.querySelector('main').textContent.length > 1800);
+      assert.equal(document.querySelectorAll('script').length, 0, 'Research content must not depend on JS');
+    }
+  }
+  assert.equal(titles.size, pages.length);
+  assert.equal(descriptions.size, pages.length);
+});
+
+test('sitemap lists only educational landing pages; discovery files bypass Functions', async () => {
+  const sitemap = await read('sitemap.xml');
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(urls, pages.map(([, path]) => origin + path));
+  const robots = await read('robots.txt');
+  assert.match(robots, /Allow: \/\n/);
+  assert.match(robots, /Disallow: \/api\//);
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  const routes = JSON.parse(await read('_routes.json'));
+  for (const path of ['/experiment', '/decoys', '/sitemap.xml']) assert.ok(routes.exclude.includes(path));
+  const fallback = parseHTML(await read('404.html')).document;
+  assert.match(fallback.querySelector('meta[name="robots"]').content, /noindex/);
+});
+
+test('API and decoy responses request no indexing without changing safe decoy behavior', async () => {
+  assert.equal(json({}).headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  const response = await onRequest({ request: new Request(origin + '/.env'), env: {} });
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal(await response.text(), 'Not found');
+});
