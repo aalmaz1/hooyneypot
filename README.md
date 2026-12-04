@@ -1,5 +1,7 @@
 # Hooyneypot ⬡
 
+**[Live dashboard](https://hooyneypot.pages.dev/) · [Experiment & privacy](https://hooyneypot.pages.dev/experiment) · [Decoy guide](https://hooyneypot.pages.dev/decoys)**
+
 A research **low-interaction web honeypot** built on Cloudflare Pages, Pages Functions and D1. The public English/Russian dashboard includes an event stream, category filters, an hourly chart and popular targets. No frontend framework or external browser resources. Use the EN / RU control in the header to switch languages; the choice is saved locally when browser storage is available. English is the default. Country names, numbers, status messages and demo data labels follow the selected language. Monitoring cards use layered frosted-glass surfaces, with an opaque fallback for browsers without backdrop-filter support and reduced-motion support.
 
 ## Architecture
@@ -77,3 +79,7 @@ Future migrations are **not automatically applied** by the Pages build. Apply th
 `npm test` covers classification, normal request passthrough, safe decoy responses, missing D1 configuration and bounded-write query structure. `npm run build` verifies static assets and bundles the browser JavaScript into one classic deferred script (no runtime module imports); Wrangler bundles Functions during deployment. Use `npm ci` to install dependencies from the lockfile. Language tests exercise the DOM switch in both directions, translation of event data, preference persistence and preservation of active filters and demo state.
 
 For a portfolio, add a threat model, screenshots and a report on real observations. Keep simulated data separate from measurements.
+
+## Discovery and search visibility
+
+The site includes indexable static research pages, canonical/social metadata, a sitemap, internal links and a true 404 fallback. These help discovery but do not guarantee bot traffic. See [the launch checklist](docs/DISCOVERY.md) for owner-only Search Console verification, sitemap submission, repository website/topics, promotion guidance and usage monitoring. No external submissions or social posts are made automatically. Educational pages are currently in English; the dashboard retains EN/RU switching.

@@ -1,5 +1,9 @@
 User-agent: *
+Allow: /
+Disallow: /api/
 Disallow: /admin
 Disallow: /wp-login.php
 Disallow: /.env
 Disallow: /.git/config
+
+Sitemap: https://hooyneypot.pages.dev/sitemap.xml

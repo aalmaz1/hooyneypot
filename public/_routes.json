@@ -1,1 +1,22 @@
-{"version": 1, "include": ["/*"], "exclude": ["/", "/index.html", "/app.js", "/i18n.js", "/style.css", "/favicon.svg", "/robots.txt", "/app.bundle.js"]}
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/",
+    "/index.html",
+    "/app.js",
+    "/i18n.js",
+    "/style.css",
+    "/favicon.svg",
+    "/robots.txt",
+    "/app.bundle.js",
+    "/experiment",
+    "/experiment.html",
+    "/decoys",
+    "/decoys.html",
+    "/sitemap.xml",
+    "/404.html"
+  ]
+}
