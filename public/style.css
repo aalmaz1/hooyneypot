@@ -72,3 +72,13 @@ td:nth-child(5){min-width:150px;max-width:340px;white-space:normal;overflow-wrap
 @keyframes radar-scan{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.radar-sweep{animation:none!important;transform:rotate(35deg)}}
 @media(max-height:760px) and (min-width:801px){aside{overflow-y:auto}.side-bottom{padding-top:24px}.side-bottom .radar{height:92px;width:130px;margin-bottom:12px}.radar-metrics{margin-top:10px}}
+
+/* Display preferences only; collection-day limits remain UTC. */
+.journal-actions{flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.time-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#time-zone-label{font:9px ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;max-width:190px}
+.time-switch{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#080d1433}
+.journal-actions .time-switch button{border-color:transparent;padding:4px 7px;font-size:10px;box-shadow:none;background:transparent}
+.journal-actions .time-switch button[aria-pressed="true"]{color:var(--lime);border-color:#c5ee8633;background:#c5ee8610}
+#radar-latest{overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:600px){.journal>.panel-heading{align-items:flex-start;flex-wrap:wrap}.journal-actions{justify-content:flex-start;gap:12px}.time-controls{gap:6px}#event-time-heading{max-width:180px;white-space:normal;line-height:1.6}}

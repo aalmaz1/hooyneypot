@@ -1,5 +1,6 @@
+import { createClock } from './time.js';
 // A schematic visualization of the last fetched events, not a map or live packet feed.
-export function renderRadar(document, { data, demo, disconnected, t, locale }) {
+export function renderRadar(document, { data, demo, disconnected, t, locale, clock = createClock({ locale }) }) {
   const radar = document.getElementById('activity-radar');
   if (!radar) return;
   const state = disconnected && !demo ? 'offline' : demo ? 'demo' : data ? 'ready' : 'waiting';
@@ -9,7 +10,8 @@ export function renderRadar(document, { data, demo, disconnected, t, locale }) {
   document.getElementById('radar-total').textContent = data ? Number(data.stats?.total || 0).toLocaleString(locale) : '—';
   const events = data?.events || [];
   const latest = events.reduce((max, e) => Math.max(max, Number(e.created_at) || 0), 0);
-  document.getElementById('radar-latest').textContent = latest ? new Date(latest * 1000).toISOString().slice(11, 19) + ' UTC' : '—';
+  document.getElementById('radar-latest').textContent = latest ? clock.labeled(latest) : '—';
+  document.getElementById('radar-latest').title = latest ? clock.full(latest) : '';
   radar.setAttribute('aria-label', t('Schematic of recent recorded events, not geographic locations.'));
   const points = events.slice(0, 12).map((event, index) => {
     const dot = document.createElement('span');
@@ -22,7 +24,7 @@ export function renderRadar(document, { data, demo, disconnected, t, locale }) {
     dot.style.top = `${50 + Math.sin(angle) * radius}%`;
     const age = Math.max(0, (data.updatedAt || latest) - event.created_at);
     dot.style.opacity = String(Math.max(0.25, 1 - age / 86400));
-    dot.title = new Date(event.created_at * 1000).toISOString().slice(11, 19) + ' UTC';
+    dot.title = clock.full(event.created_at);
     return dot;
   });
   document.getElementById('radar-blips').replaceChildren(...points);

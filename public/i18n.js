@@ -1,4 +1,8 @@
 export const messages = {
+  "TIME": "ВРЕМЯ",
+  "Local": "Местное",
+  "Browser time zone": "Часовой пояс браузера",
+  "Display time zone": "Часовой пояс отображения",
   "SIGNAL MONITOR": "МОНИТОР АКТИВНОСТИ",
   "Recorded · 24h": "Записано · 24 ч",
   "Latest event": "Последнее событие",
