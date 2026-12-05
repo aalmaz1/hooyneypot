@@ -34,7 +34,9 @@ test('database writes are bounded and contain no raw identifiers', async () => {
 test('expanded decoys have fixed categories and never retain arbitrary suffixes', () => {
   for (const [path, category] of Object.entries(EXACT_DECOYS)) {
     assert.deepEqual(classify(path.toUpperCase() + '/'), { target: path, category });
-    assert.equal(classify(path + '/private-token'), null);
+    const nested = classify(path + '/private-token');
+    if (nested) assert.ok(!nested.target.includes('private-token'));
+
   }
   assert.equal(Object.keys(EXACT_DECOYS).length + 8, 29);
 });

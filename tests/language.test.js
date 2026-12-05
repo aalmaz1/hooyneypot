@@ -42,7 +42,7 @@ test('language switch translates static/dynamic UI and persists without resettin
     assert.match(document.querySelector('h1').textContent, /Кто стучится/);
     assert.match(document.querySelector('#status').textContent, /вымышленные/);
     assert.match(document.querySelector('#events').textContent, /Германия/);
-    assert.match(document.querySelector('#events').textContent, /Поиск секретов/);
+    assert.match(document.querySelector('#events').textContent, /Поиск файла окружения/);
     assert.match(document.querySelector('#demo').textContent, /Реальные события/);
     assert.equal(document.querySelector('[data-filter="secrets"]').classList.contains('selected'), true);
     click('[data-language="en"]');
@@ -66,7 +66,7 @@ test('language switch translates static/dynamic UI and persists without resettin
 test('the actual browser bundle initializes controls without module imports, including blocked storage', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const bundle = await readFile(new URL('../public/app.bundle.js', import.meta.url), 'utf8');
-  assert.match(html, /src="\/app\.bundle\.js\?v=6" defer/);
+  assert.match(html, /src="\/app\.bundle\.js\?v=7" defer/);
   assert.doesNotMatch(bundle, /^import /m);
   const { document, window } = parseHTML(html);
   const storage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
@@ -78,4 +78,20 @@ test('the actual browser bundle initializes controls without module imports, inc
   assert.match(document.querySelector('#status').textContent, /Нет соединения/);
   document.querySelector('[data-language="en"]').dispatchEvent(new window.Event('click'));
   assert.match(document.querySelector('h1').textContent, /Who’s knocking/);
+});
+
+test('precise historical subtype is rendered and translated without changing its recorded filter group', async () => {
+  const { document, window } = parseHTML(await readFile(new URL('../public/index.html', import.meta.url), 'utf8'));
+  const bundle = await readFile(new URL('../public/app.bundle.js', import.meta.url), 'utf8');
+  const data = { events: [{ category: 'unknown', event_type: 'phpunit', classification_basis: 'stored_pattern', target: '/[unclassified]', path_hint: '/vendor/phpunit/…', created_at: 1796400000, country: 'XX', method: 'GET' }], stats: { total: 1 }, hours: [], targets: [], updatedAt: 1796400000 };
+  new Function('document', 'NodeFilter', 'localStorage', 'fetch', 'setInterval', bundle)(document, { SHOW_TEXT: 4 }, { getItem: () => null, setItem() {} }, async () => Response.json(data), () => 0);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(document.querySelector('#events').textContent, /PHPUnit probe/);
+  assert.match(document.querySelector('#events').textContent, /Identified from saved pattern/);
+  document.querySelector('[data-language="ru"]').dispatchEvent(new window.Event('click'));
+  assert.match(document.querySelector('#events').textContent, /Поиск PHPUnit/);
+  document.querySelector('[data-filter="unknown"]').dispatchEvent(new window.Event('click'));
+  assert.equal(document.querySelector('#event-count').textContent, '1');
+  document.querySelector('[data-filter="services"]').dispatchEvent(new window.Event('click'));
+  assert.equal(document.querySelector('#event-count').textContent, '0');
 });
