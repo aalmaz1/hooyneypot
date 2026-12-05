@@ -1,4 +1,5 @@
-import { pathHint, publicSource } from '../lib/diagnostics.js';
+import { sanitizePublicPath } from '../lib/path-sanitizer.js';
+import { publicSource } from '../lib/diagnostics.js';
 import { classify, isUnknownCandidate, record } from '../lib/honeypot.js';
 export async function onRequest(context) {
   const { request, env } = context;
@@ -10,13 +11,13 @@ export async function onRequest(context) {
     if (!(fallback instanceof Response) || fallback.status !== 404 || !isUnknownCandidate(path)) return fallback;
     trap = { category: 'unknown', target: '/[unclassified]' };
   }
-  // IP is used transiently for masking/HMAC; raw addresses and paths are never persisted.
+  // IP is used transiently for masking/HMAC; raw addresses and original unknown paths are never persisted.
   const method = ['GET', 'POST', 'HEAD', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'].includes(request.method) ? request.method : 'OTHER';
   const country = /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : 'XX';
   if (env.DB) {
     try {
       const source = await publicSource(request, env.SOURCE_HASH_KEY);
-      await record(env.DB, { ...trap, method, country, ...source, path_hint: trap.category === 'unknown' ? pathHint(path) : trap.target });
+      await record(env.DB, { ...trap, method, country, ...source, path_hint: trap.category === 'unknown' ? sanitizePublicPath(path) : trap.target });
     }
     catch { console.error('Event storage unavailable'); }
   }

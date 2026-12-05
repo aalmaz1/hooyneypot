@@ -1,4 +1,6 @@
 export const messages = {
+  "Processed path or legacy pattern; original unknown path is not stored.": "Обработанный путь или старый шаблон; исходный неизвестный путь не сохраняется.",
+  "Unknown paths are processed before publication: queries are removed and suspected sensitive segments masked. This is best-effort, not guaranteed anonymization.": "Неизвестные пути обрабатываются перед публикацией: query-параметры удаляются, подозрительные сегменты маскируются. Эвристики не гарантируют полную анонимизацию.",
   "WordPress discovery": "Поиск WordPress",
   "CMS login discovery": "Поиск входа CMS",
   "Environment file probe": "Поиск файла окружения",
@@ -24,7 +26,7 @@ export const messages = {
   "Router administration probe": "Поиск панели роутера",
   "Identified from saved pattern": "Определено по сохранённому шаблону",
   "Endpoint pattern match, not a confirmed attack.": "Совпадение шаблона эндпоинта, а не подтверждённая атака.",
-  "Event names describe endpoint patterns, not confirmed attacks. Filters and counts use the category recorded at collection time. Historical names are inferred only from saved safe patterns.": "Названия описывают шаблоны эндпоинтов, а не подтверждённые атаки. Фильтры и счётчики используют категорию на момент записи. Названия старых событий уточняются только по сохранённым безопасным шаблонам.",
+  "Event names describe endpoint patterns, not confirmed attacks. Filters and counts use the category recorded at collection time. Historical names are inferred only from saved safe patterns. Unknown paths are processed before publication: queries are removed and suspected sensitive segments masked. This is best-effort, not guaranteed anonymization.": "Названия описывают шаблоны эндпоинтов, а не подтверждённые атаки. Фильтры и счётчики используют категорию на момент записи. Названия старых событий уточняются только по сохранённым безопасным шаблонам. Неизвестные пути очищаются эвристически: параметры удаляются, подозрительные сегменты скрываются. Полная анонимизация не гарантируется.",
 
   "COUNTRY": "СТРАНА",
   "Not available": "Недоступно",
@@ -102,7 +104,7 @@ export const messages = {
   "Latest 80 events · 7-day window": "Последние 80 событий · хранение 7 дней",
   "No command execution": "Без исполнения команд",
   "A decoy, not a vulnerability": "Приманка, а не уязвимость",
-  "This is a research web honeypot. Requests to decoy panels and configuration files appear in a public log. A request does not prove an attack, and a country does not identify a person. Only masked IPs, daily source aliases and safe path patterns are stored publicly. Raw IPs, passwords, cookies and request bodies are not stored. Requests blocked by Cloudflare are not visible here.": "Это исследовательский веб-ханипот. Запросы к имитациям панелей и конфигураций попадают в публичный журнал. Обращение не доказывает атаку, а страна не устанавливает личность. Публично сохраняются маскированные IP, суточные псевдонимы и безопасные шаблоны путей. Полные IP, пароли, cookies и тела запросов не сохраняются. Запросы, остановленные Cloudflare, здесь не видны.",
+  "This is a research web honeypot. Requests to decoy panels and configuration files appear in a public log. A request does not prove an attack, and a country does not identify a person. Masked IPs, daily source aliases, known path patterns and processed unknown paths are public. Raw IPs, cookies and request bodies are not stored. Unknown paths are heuristically masked; complete removal of sensitive data is not guaranteed. Requests blocked by Cloudflare are not visible here.": "Это исследовательский веб-ханипот. Запросы к имитациям панелей и конфигураций попадают в публичный журнал. Обращение не доказывает атаку, а страна не устанавливает личность. Публичны маскированные IP, суточные псевдонимы, известные шаблоны и обработанные неизвестные пути. Полные IP, cookies и тела запросов не сохраняются. Эвристики не гарантируют удаления всех чувствительных данных из путей. Запросы, остановленные Cloudflare, здесь не видны.",
   "less guesswork, more observation": "меньше догадок, больше наблюдений",
   "CMS probes": "Поиск CMS",
   "Login panel": "Панель входа",

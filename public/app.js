@@ -37,7 +37,7 @@ function render() {
     const source = element('td', '', 'event-source');
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
     const target = element('td', e.path_hint || e.target);
-    target.title = e.category === 'unknown' ? t('Allowlisted pattern only; original path is not stored.') : e.target;
+    target.title = e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
     row.append(time, source, element('td', country), label, target, element('td', e.method)); return row;
   }));
   if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 6; row.append(cell); $('events').append(row); }

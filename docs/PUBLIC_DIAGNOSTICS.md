@@ -1,6 +1,6 @@
 # Public diagnostics deployment
 
-The public stream shows a masked address (IPv4 /24 or IPv6 /48), an optional daily keyed source alias, and an allowlisted path pattern. Full IPs are used only transiently; original unknown paths, queries, request bodies and credentials are never persisted. No reverse-DNS lookup is performed. Masking and aliases reduce exposure but are not a claim of complete anonymity: a network prefix can still be identifying, and one IP may represent many people.
+The public stream shows a masked address (IPv4 /24 or IPv6 /48), an optional daily keyed source alias, and either a known path pattern or a processed unknown path. Full IPs are used only transiently. Query strings and request bodies are not stored; unknown paths undergo best-effort masking before storage. No separate unprocessed URL copy is retained. Processed paths may still contain sensitive information that heuristics miss. No reverse-DNS lookup is performed. Masking and aliases reduce exposure but are not a claim of complete anonymity: a network prefix can still be identifying, and one IP may represent many people.
 
 ## 1. Apply schema before deploying code
 
@@ -27,7 +27,7 @@ For local development, place a disposable `SOURCE_HASH_KEY` in ignored `.dev.var
 1. Merge/deploy after schema initialization and secret configuration.
 2. Make one manual request to your own decoy, then inspect `/api/events` and the stream. It is a test event, not an outside attack.
 3. New edge events should contain `masked_ip`, optional `source_id`, and `path_hint`. All new source fields are nullable; historical events show “Not available” and cannot be reconstructed.
-4. A request such as `/vendor/phpunit/example-test` can yield the fixed hint `/vendor/phpunit/…`. An unrecognized path yields `/[redacted]`. Only fixed vocabulary is emitted, not “sanitized” arbitrary URL text. Top targets aggregates these hints where available.
+4. A request such as `/vendor/phpunit/example-test` can yield the fixed hint `/vendor/phpunit/…`. Unknown 404 paths now retain useful directory/file names after processing: `/backup/config.old.php` remains readable; `/reset-password/shortSecret` becomes `/reset-password/[token]`. Query/fragment text is discarded, encoded segments are checked, suspected emails/IDs/tokens and unsafe characters are masked. Top targets also uses these processed values. Old `/[redacted]` records cannot be recovered.
 
 Source diagnostics use the same seven-day visibility window, on-next-event cleanup, 5,000-event global budget and 250-event unknown sub-budget as the event log. They do not add a second stream of records. Provider-side processing and D1 backups are separate. Removing or rotating the secret does not delete already stored aliases; existing records age out under the normal retention policy.
 
@@ -36,3 +36,16 @@ Source diagnostics use the same seven-day visibility window, on-next-event clean
 `lib/classification.js` is the shared catalogue for endpoint matching, safe hints and event labels. Exact endpoints are checked before family prefixes with segment boundaries. Specific hints produce specific names; broad hints such as `/actuator/…` produce family names, never an invented subpath or exploit claim. Generic `/vendor/…`, `/uploads/…` and `/.well-known/…` remain unclassified. Names are derived at read time from saved safe data and can improve when rules change; they are not an immutable original verdict.
 
 Historical records retain their original category (and filter group/budget history). Their name may be refined when the saved hint is sufficient, with a note in the stream. Existing statistics are not rewritten. New recognized-family requests are assigned the known category during collection and use the global budget; only genuinely unclassified records use the unknown sub-budget. No new migration or secret is required for classification updates.
+
+## Processed unknown paths (no new migration)
+
+`lib/path-sanitizer.js` now processes eligible unknown 404 paths before writing the existing `path_hint` field. Known decoys continue to use fixed canonical patterns. The unknown canonical `target`, category, filters and 250/day sub-budget stay unchanged.
+
+- Output is limited to 240 characters and 12 segments; truncation uses a marker, not a partial original segment.
+- Query and fragment text is removed. Up to three percent-decoding rounds are inspected; malformed or deeper escapes are masked. Decoded separators, controls, HTML and non-ASCII segments are not published.
+- Email-shaped strings, UUIDs, long numeric/opaque identifiers, common token formats, secret-shaped assignments and values after sensitive route names are masked. User/account identifier segments are masked too.
+- Ordinary ASCII directory and file names remain visible; masking is heuristic, not guaranteed anonymization. Short secrets, personal names and unusual formats may remain. Do not submit real secrets; assess this privacy tradeoff before deploying a public instance.
+- There is no raw-URL debug log or export. The dashboard uses text nodes, never incoming HTML. Existing seven-day retention and recording budgets still apply.
+- To stop publishing new processed paths, revert this feature to fixed hints; already recorded processed values remain until deleted/expired. Access to D1 should remain restricted. Provider logs/backups are separate.
+
+This change requires a normal Pages deployment only; the diagnostics columns and `SOURCE_HASH_KEY` remain as configured. No remote migration is performed by this workspace.

@@ -55,3 +55,5 @@ nav a.active:hover{color:var(--lime);background-color:#c5ee8610}
 .journal-note{margin:0;padding:12px 22px;color:var(--muted);font-size:10px;border-top:1px solid var(--line);line-height:1.7}.tag.unknown{color:#bbc2cc;background:#a8b4c010}.tag.services,.tag.api{color:#a1cadd;background:#78afca14}.tag.config{color:#e5bd83;background:#dca45e13}
 .event-source .source-address{display:block;font:10px ui-monospace,monospace;color:#d4dbe3}.event-source .source-alias{display:block;font:9px ui-monospace,monospace;color:var(--muted);margin-top:4px}td:nth-child(4){font-family:inherit}td:nth-child(5),td:nth-child(6){font:10px ui-monospace,monospace}
 .event-basis{display:block;margin-top:5px;font-size:9px;color:var(--muted);white-space:normal}
+/* Processed unknown paths are bounded server-side and wrap without stretching the table. */
+td:nth-child(5){min-width:150px;max-width:340px;white-space:normal;overflow-wrap:anywhere}
