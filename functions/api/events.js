@@ -5,13 +5,16 @@ export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: 'D1 storage is not configured' }, 503);
   const now = Math.floor(Date.now() / 1000);
   try {
+    const publicPath = "COALESCE(NULLIF(path_hint,''),target)";
+    const unavailablePaths = "('/[unclassified]','/[redacted]')";
     const results = await env.DB.batch([
       env.DB.prepare('SELECT id,created_at,category,target,method,country,masked_ip,source_id,path_hint,client FROM events WHERE created_at >= ? ORDER BY id DESC LIMIT 80').bind(now - RETENTION),
       env.DB.prepare('SELECT COUNT(*) AS total, COUNT(DISTINCT CASE WHEN country != \'XX\' THEN country END) AS countries, SUM(CASE WHEN category = \'secrets\' THEN 1 ELSE 0 END) AS secrets FROM events WHERE created_at >= ?').bind(now - 86400),
       env.DB.prepare('SELECT CAST(created_at / 3600 AS INTEGER) * 3600 AS hour, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY hour ORDER BY hour').bind(now - 86400),
-      env.DB.prepare('SELECT COALESCE(path_hint,target) AS target, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY COALESCE(path_hint,target) ORDER BY count DESC LIMIT 5').bind(now - 86400),
-      env.DB.prepare('SELECT count FROM budgets WHERE day = ?').bind(new Date(now * 1000).toISOString().slice(0, 10))
+      env.DB.prepare(`SELECT ${publicPath} AS target, COUNT(*) AS count FROM events WHERE created_at >= ? AND ${publicPath} NOT IN ${unavailablePaths} GROUP BY ${publicPath} ORDER BY count DESC, target ASC LIMIT 5`).bind(now - 86400),
+      env.DB.prepare('SELECT count FROM budgets WHERE day = ?').bind(new Date(now * 1000).toISOString().slice(0, 10)),
+      env.DB.prepare(`SELECT COUNT(*) AS count FROM events WHERE created_at >= ? AND ${publicPath} IN ${unavailablePaths}`).bind(now - 86400)
     ]);
-    return json({ events: results[0].results.map(describeStoredEvent), stats: results[1].results[0], hours: results[2].results, targets: results[3].results, limited: (results[4].results[0]?.count || 0) > DAILY_LIMIT, updatedAt: now });
+    return json({ events: results[0].results.map(describeStoredEvent), stats: results[1].results[0], hours: results[2].results, targets: results[3].results, unavailablePathCount: Number(results[5]?.results?.[0]?.count || 0), limited: (results[4].results[0]?.count || 0) > DAILY_LIMIT, updatedAt: now });
   } catch { return json({ error: 'Event log is temporarily unavailable' }, 503); }
 }
