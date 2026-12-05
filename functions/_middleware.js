@@ -1,3 +1,4 @@
+import { clientFamily } from '../lib/client.js';
 import { sanitizePublicPath } from '../lib/path-sanitizer.js';
 import { publicSource } from '../lib/diagnostics.js';
 import { classify, isUnknownCandidate, record } from '../lib/honeypot.js';
@@ -17,7 +18,7 @@ export async function onRequest(context) {
   if (env.DB) {
     try {
       const source = await publicSource(request, env.SOURCE_HASH_KEY);
-      await record(env.DB, { ...trap, method, country, ...source, path_hint: trap.category === 'unknown' ? sanitizePublicPath(path) : trap.target });
+      await record(env.DB, { ...trap, method, country, client: clientFamily(request.headers.get('User-Agent')), ...source, path_hint: trap.category === 'unknown' ? sanitizePublicPath(path) : trap.target });
     }
     catch { console.error('Event storage unavailable'); }
   }

@@ -25,7 +25,7 @@ function element(tag, text, cls) { const el = document.createElement(tag); el.te
 function demoData() {
   const now = Math.floor(Date.now() / 1000);
   const paths = [['secrets', '/.env'], ['cms', '/wp-login.php'], ['login', '/admin'], ['files', '/backup.zip'], ['secrets', '/.git/config']];
-  const events = Array.from({ length: 32 }, (_, i) => describeStoredEvent({ id: i, created_at: now - i * 137, category: paths[i % 5][0], target: paths[i % 5][1], method: i % 4 ? 'GET' : 'POST', country: ['DE', 'US', 'NL', 'FR', 'SG'][i % 5], masked_ip: '192.0.2.xxx', source_id: 'demo-source-' + (i % 5), path_hint: paths[i % 5][1] }));
+  const events = Array.from({ length: 32 }, (_, i) => describeStoredEvent({ id: i, created_at: now - i * 137, category: paths[i % 5][0], target: paths[i % 5][1], method: i % 4 ? 'GET' : 'POST', country: ['DE', 'US', 'NL', 'FR', 'SG'][i % 5], client: ['curl', 'Chrome', 'python-requests', 'Firefox', null][i % 5], masked_ip: '192.0.2.xxx', source_id: 'demo-source-' + (i % 5), path_hint: paths[i % 5][1] }));
   return { events, stats: { total: 1248, countries: 23, secrets: 386 }, hours: Array.from({ length: 24 }, (_, i) => ({ hour: Math.floor(now / 3600) * 3600 - (23 - i) * 3600, count: [14, 26, 18, 35, 25, 49, 32, 15, 48, 36, 73, 50, 34, 62, 46, 95, 42, 65, 84, 57, 38, 62, 99, 142][i] })), targets: paths.map((p, i) => ({ target: p[1], count: [386, 301, 246, 193, 122][i] })), limited: false, updatedAt: now };
 }
 function updateRadar() { renderRadar(document, { data, demo, disconnected, t, locale: locale(), clock: clock() }); }
@@ -54,9 +54,11 @@ function render() {
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
     const target = element('td', e.path_hint || e.target);
     target.title = e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
-    row.append(time, source, element('td', country), label, target, element('td', e.method)); return row;
+    const client = element('td', e.client === 'Other' ? t('Other client') : (e.client || t('No data')), 'event-client');
+    client.title = t('Reported User-Agent family; can be spoofed. Not proof of a bot or person.');
+    row.append(time, source, element('td', country), label, target, element('td', e.method), client); return row;
   }));
-  if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 6; row.append(cell); $('events').append(row); }
+  if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 7; row.append(cell); $('events').append(row); }
   $('status').textContent = demo ? t('Demo · simulated events') : t('Monitoring active');
   $('updated').textContent = t('Updated') + ' ' + displayClock.labeled(data.updatedAt);
   $('notice').hidden = !demo && !data.limited;

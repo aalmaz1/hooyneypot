@@ -6,7 +6,7 @@ export async function onRequest({ request, env }) {
   const now = Math.floor(Date.now() / 1000);
   try {
     const results = await env.DB.batch([
-      env.DB.prepare('SELECT id,created_at,category,target,method,country,masked_ip,source_id,path_hint FROM events WHERE created_at >= ? ORDER BY id DESC LIMIT 80').bind(now - RETENTION),
+      env.DB.prepare('SELECT id,created_at,category,target,method,country,masked_ip,source_id,path_hint,client FROM events WHERE created_at >= ? ORDER BY id DESC LIMIT 80').bind(now - RETENTION),
       env.DB.prepare('SELECT COUNT(*) AS total, COUNT(DISTINCT CASE WHEN country != \'XX\' THEN country END) AS countries, SUM(CASE WHEN category = \'secrets\' THEN 1 ELSE 0 END) AS secrets FROM events WHERE created_at >= ?').bind(now - 86400),
       env.DB.prepare('SELECT CAST(created_at / 3600 AS INTEGER) * 3600 AS hour, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY hour ORDER BY hour').bind(now - 86400),
       env.DB.prepare('SELECT COALESCE(path_hint,target) AS target, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY COALESCE(path_hint,target) ORDER BY count DESC LIMIT 5').bind(now - 86400),

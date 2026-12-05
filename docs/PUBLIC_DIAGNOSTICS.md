@@ -49,3 +49,9 @@ Historical records retain their original category (and filter group/budget histo
 - To stop publishing new processed paths, revert this feature to fixed hints; already recorded processed values remain until deleted/expired. Access to D1 should remain restricted. Provider logs/backups are separate.
 
 This change requires a normal Pages deployment only; the diagnostics columns and `SOURCE_HASH_KEY` remain as configured. No remote migration is performed by this workspace.
+
+## Client family (migration 0003)
+
+Before deploying the client-column update, apply **only** `migrations/0003_client_family.sql` once to existing production: `ALTER TABLE events ADD COLUMN client TEXT;`. Do not reapply earlier migrations. New Wrangler-managed databases apply all migrations in order.
+
+The middleware reduces User-Agent to an allowlisted family before storage; raw headers, versions and OS/device details are not retained. The API publishes nullable `client`. Missing headers and historical events show No data, unrecognized headers show Other. Self-reported families (including crawler names) can be spoofed and are not bot/person identification. Retention and budgets are unchanged.
