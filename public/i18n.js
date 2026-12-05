@@ -1,4 +1,14 @@
 export const messages = {
+  "SIGNAL MONITOR": "МОНИТОР АКТИВНОСТИ",
+  "Recorded · 24h": "Записано · 24 ч",
+  "Latest event": "Последнее событие",
+  "Log disconnected": "Журнал недоступен",
+  "SIMULATED SIGNALS": "ДЕМОСОБЫТИЯ",
+  "SYNCED · 30s POLLING": "СИНХРОНИЗАЦИЯ · 30 СЕК",
+  "Waiting for data": "Ожидание данных",
+  "Schematic of recent recorded events, not geographic locations.": "Схема последних записанных событий, не географические координаты.",
+  "Last fetched events · schematic": "Схема полученных событий",
+
   "Processed path or legacy pattern; original unknown path is not stored.": "Обработанный путь или старый шаблон; исходный неизвестный путь не сохраняется.",
   "Unknown paths are processed before publication: queries are removed and suspected sensitive segments masked. This is best-effort, not guaranteed anonymization.": "Неизвестные пути обрабатываются перед публикацией: query-параметры удаляются, подозрительные сегменты маскируются. Эвристики не гарантируют полную анонимизацию.",
   "WordPress discovery": "Поиск WordPress",

@@ -6,7 +6,7 @@
 
 ## Overview
 
-- Event stream, category filters, hourly activity and popular targets.
+- Event stream, category filters, hourly activity and popular targets. The sidebar signal monitor visualizes up to 12 fetched events, the 24-hour count and latest event time; positions are schematic, not geographic. It follows the same 30-second polling, labels demo mode and pauses its sweep when disconnected or reduced motion is requested.
 - EN/RU interface with saved language preference; clearly labeled, browser-only **Demo mode**.
 - 29 base decoy targets plus recognized endpoint families for configuration files, WordPress, admin panels, backups, service discovery and API documentation — no vulnerable applications, command execution or real authentication.
 - Static research pages, search/social metadata, sitemap and a genuine 404 fallback.
