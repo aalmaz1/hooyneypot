@@ -30,3 +30,9 @@ For local development, place a disposable `SOURCE_HASH_KEY` in ignored `.dev.var
 4. A request such as `/vendor/phpunit/example-test` can yield the fixed hint `/vendor/phpunit/…`. An unrecognized path yields `/[redacted]`. Only fixed vocabulary is emitted, not “sanitized” arbitrary URL text. Top targets aggregates these hints where available.
 
 Source diagnostics use the same seven-day visibility window, on-next-event cleanup, 5,000-event global budget and 250-event unknown sub-budget as the event log. They do not add a second stream of records. Provider-side processing and D1 backups are separate. Removing or rotating the secret does not delete already stored aliases; existing records age out under the normal retention policy.
+
+## Event classification
+
+`lib/classification.js` is the shared catalogue for endpoint matching, safe hints and event labels. Exact endpoints are checked before family prefixes with segment boundaries. Specific hints produce specific names; broad hints such as `/actuator/…` produce family names, never an invented subpath or exploit claim. Generic `/vendor/…`, `/uploads/…` and `/.well-known/…` remain unclassified. Names are derived at read time from saved safe data and can improve when rules change; they are not an immutable original verdict.
+
+Historical records retain their original category (and filter group/budget history). Their name may be refined when the saved hint is sufficient, with a note in the stream. Existing statistics are not rewritten. New recognized-family requests are assigned the known category during collection and use the global budget; only genuinely unclassified records use the unknown sub-budget. No new migration or secret is required for classification updates.
