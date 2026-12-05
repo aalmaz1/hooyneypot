@@ -9,7 +9,7 @@ Production URL: https://hooyneypot.pages.dev/
 - A sitemap listing only the dashboard and educational pages.
 - robots.txt allows educational pages, requests that compliant crawlers avoid the API and selected traps, and advertises the sitemap. Robots directives are requests, not access controls; they do not force indexing or attract bots.
 - API and decoy responses carry `X-Robots-Tag: noindex, nofollow`. Actual decoys are not promoted as indexable content.
-- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted under a redacted label with a 250-per-day sub-budget; asset/API misses are excluded.
+- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted with processed paths and heuristic masking with a 250-per-day sub-budget; asset/API misses are excluded.
 - Internal links between the dashboard and documentation. Static documentation/sitemap routes bypass Functions to avoid unnecessary compute.
 
 ## Owner actions after deployment
@@ -25,7 +25,7 @@ Production URL: https://hooyneypot.pages.dev/
 
 ## Honest launch post (adapt before publishing)
 
-> I built Hooyneypot, an open-source, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store raw IP addresses, credentials or request bodies; public diagnostics include masked network prefixes, optional daily aliases and fixed path hints. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
+> I built Hooyneypot, an open-source, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store raw IP addresses or request bodies; public diagnostics include masked network prefixes, optional daily aliases and known patterns or processed unknown paths. Unknown-path masking is heuristic, not guaranteed anonymization. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
 >
 > Experiment: https://hooyneypot.pages.dev/experiment
 > Dashboard: https://hooyneypot.pages.dev/

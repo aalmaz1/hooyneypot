@@ -55,3 +55,20 @@ nav a.active:hover{color:var(--lime);background-color:#c5ee8610}
 .journal-note{margin:0;padding:12px 22px;color:var(--muted);font-size:10px;border-top:1px solid var(--line);line-height:1.7}.tag.unknown{color:#bbc2cc;background:#a8b4c010}.tag.services,.tag.api{color:#a1cadd;background:#78afca14}.tag.config{color:#e5bd83;background:#dca45e13}
 .event-source .source-address{display:block;font:10px ui-monospace,monospace;color:#d4dbe3}.event-source .source-alias{display:block;font:9px ui-monospace,monospace;color:var(--muted);margin-top:4px}td:nth-child(4){font-family:inherit}td:nth-child(5),td:nth-child(6){font:10px ui-monospace,monospace}
 .event-basis{display:block;margin-top:5px;font-size:9px;color:var(--muted);white-space:normal}
+/* Processed unknown paths are bounded server-side and wrap without stretching the table. */
+td:nth-child(5){min-width:150px;max-width:340px;white-space:normal;overflow-wrap:anywhere}
+
+/* Sidebar signal monitor: positions are schematic, counts come from the event API. */
+.side-bottom .radar{width:158px;height:126px;margin:0 auto 18px;background:radial-gradient(ellipse at center,#c5ee8609,transparent 65%),repeating-radial-gradient(ellipse,#c5ee8600 0px,#c5ee8600 20px,#c5ee8615 21px,#c5ee8600 22px);overflow:hidden;isolation:isolate;box-shadow:0 0 28px #c5ee8604}
+.radar::before,.radar::after{content:"";position:absolute;pointer-events:none;background:#c5ee8610}.radar::before{width:1px;height:100%;left:50%;top:0}.radar::after{height:1px;width:100%;left:0;top:50%}
+.radar-sweep{position:absolute;width:180px;height:180px;left:calc(50% - 90px);top:calc(50% - 90px);background:conic-gradient(from 0deg,transparent 0deg,transparent 270deg,#c5ee8604 300deg,#c5ee8629 359deg,transparent 360deg);animation:radar-scan 9s linear infinite;animation-play-state:paused;pointer-events:none}
+.radar[data-state="ready"] .radar-sweep,.radar[data-state="demo"] .radar-sweep{animation-play-state:running}
+.radar b{z-index:1;display:grid;place-items:center;width:38px;height:38px;font-size:25px;border-radius:50%;background:#0c1015cc;text-shadow:0 0 14px #c5ee8650}
+#radar-blips{position:absolute;inset:0}.radar-blip{position:absolute;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px #c5ee8680}
+.radar[data-state="offline"]{filter:grayscale(1);opacity:.5}.radar[data-state="waiting"]{opacity:.45}.radar[data-state="demo"]{border-color:#c5b1e040}.radar[data-state="demo"] .radar-blip{background:#c5b1e0;box-shadow:0 0 8px #c5b1e060}
+.side-bottom .radar-heading{font-size:10px;letter-spacing:1.6px;margin-bottom:5px;color:#d2dce7}.side-bottom #radar-caption{font-size:9px;display:block;line-height:1.5;min-height:15px}
+.radar-metrics{margin:16px 0 0;font-size:10px}.radar-metrics>div{display:flex;justify-content:space-between;gap:8px;margin:9px 0;flex-wrap:wrap}.radar-metrics dt{color:var(--muted)}.radar-metrics dd{margin:0;font:10px ui-monospace,monospace;color:#cbd8bb}.side-bottom .side-label{margin-top:17px;padding-top:15px;font-size:7px;letter-spacing:.6px;display:flex;align-items:center;gap:4px}.side-bottom .side-label .dot{flex-shrink:0}
+.side-bottom:has(.radar[data-state="offline"]) .side-label{color:#c4a58b}.side-bottom:has(.radar[data-state="offline"]) .dot{background:#b9a18a}
+@keyframes radar-scan{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.radar-sweep{animation:none!important;transform:rotate(35deg)}}
+@media(max-height:760px) and (min-width:801px){aside{overflow-y:auto}.side-bottom{padding-top:24px}.side-bottom .radar{height:92px;width:130px;margin-bottom:12px}.radar-metrics{margin-top:10px}}

@@ -1,3 +1,4 @@
+import { renderRadar } from './radar.js';
 import { EVENT_LABELS, describeStoredEvent } from '../lib/classification.js';
 import { translate, localeFor, supportedLanguage } from './i18n.js';
 const $ = (id) => document.getElementById(id);
@@ -16,7 +17,9 @@ function demoData() {
   const events = Array.from({ length: 32 }, (_, i) => describeStoredEvent({ id: i, created_at: now - i * 137, category: paths[i % 5][0], target: paths[i % 5][1], method: i % 4 ? 'GET' : 'POST', country: ['DE', 'US', 'NL', 'FR', 'SG'][i % 5], masked_ip: '192.0.2.xxx', source_id: 'demo-source-' + (i % 5), path_hint: paths[i % 5][1] }));
   return { events, stats: { total: 1248, countries: 23, secrets: 386 }, hours: Array.from({ length: 24 }, (_, i) => ({ hour: Math.floor(now / 3600) * 3600 - (23 - i) * 3600, count: [14, 26, 18, 35, 25, 49, 32, 15, 48, 36, 73, 50, 34, 62, 46, 95, 42, 65, 84, 57, 38, 62, 99, 142][i] })), targets: paths.map((p, i) => ({ target: p[1], count: [386, 301, 246, 193, 122][i] })), limited: false, updatedAt: now };
 }
+function updateRadar() { renderRadar(document, { data, demo, disconnected, t, locale: locale() }); }
 function render() {
+  updateRadar();
   if (!data) return;
   for (const key of ['total', 'countries', 'secrets']) $(key).textContent = Number(data.stats[key] || 0).toLocaleString(locale());
   $('chart-total').textContent = Number(data.stats.total || 0).toLocaleString(locale());
@@ -37,7 +40,7 @@ function render() {
     const source = element('td', '', 'event-source');
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
     const target = element('td', e.path_hint || e.target);
-    target.title = e.category === 'unknown' ? t('Allowlisted pattern only; original path is not stored.') : e.target;
+    target.title = e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
     row.append(time, source, element('td', country), label, target, element('td', e.method)); return row;
   }));
   if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 6; row.append(cell); $('events').append(row); }
@@ -67,6 +70,7 @@ $('refresh').addEventListener('click', refresh);
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { filter = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('selected', b === button)); render(); }));
 
 function showError() {
+  updateRadar();
   $('status').textContent = t('Event log disconnected');
   $('notice').hidden = false;
   $('notice').textContent = t('Unable to load events. Check the D1 binding or try again later. You can explore the interface in demo mode.');

@@ -6,12 +6,12 @@
 
 ## Overview
 
-- Event stream, category filters, hourly activity and popular targets.
+- Event stream, category filters, hourly activity and popular targets. The sidebar signal monitor visualizes up to 12 fetched events, the 24-hour count and latest event time; positions are schematic, not geographic. It follows the same 30-second polling, labels demo mode and pauses its sweep when disconnected or reduced motion is requested.
 - EN/RU interface with saved language preference; clearly labeled, browser-only **Demo mode**.
 - 29 base decoy targets plus recognized endpoint families for configuration files, WordPress, admin panels, backups, service discovery and API documentation — no vulnerable applications, command execution or real authentication.
 - Static research pages, search/social metadata, sitemap and a genuine 404 fallback.
 
-**A request is not proof of an attack.** Events are requests, not unique attackers; country information is approximate. Normal dashboard/API visits are not recorded. Eligible unknown 404 routes are labeled **Unclassified**, not attacks; their canonical target stays `/[unclassified]`, with only allowlisted path hints exposed.
+**A request is not proof of an attack.** Events are requests, not unique attackers; country information is approximate. Normal dashboard/API visits are not recorded. Eligible unknown 404 routes are labeled **Unclassified**, not attacks; their canonical target stays `/[unclassified]`, with a processed path exposed after best-effort masking.
 
 ```text
 Decoy request → Pages Function → classifier → D1 → safe 404 response
@@ -65,8 +65,8 @@ Refresh the dashboard to see your event. Tests cover request handling, budget-qu
 
 | Topic | Behavior |
 | --- | --- |
-| Stored | Timestamp, category, canonical target, method, country, masked IP, optional daily source alias and fixed path hint |
-| Not stored by the app | Raw IPs, original unknown paths, User-Agent, query strings, bodies, credentials, cookies, authorization headers or arbitrary path suffixes |
+| Stored | Timestamp, category, canonical target, method, country, masked IP, optional daily source alias and known path hint or processed unknown path |
+| Not stored by the app | Raw IPs, separate unprocessed URL copies, User-Agent, query strings, request bodies, cookies or authorization headers |
 | Dashboard | Latest 80 events within seven days; 24-hour statistics; polls every 30 seconds in visible tabs |
 | Recording budget | **5,000 events per UTC day**, including at most **250 unclassified events**; API reports when the global budget is exceeded |
 | Retention | Old events excluded after seven days; deleted on the next decoy request, not on a schedule; D1 backups are separate |
@@ -89,6 +89,8 @@ For forks/custom domains, replace the verification tag and update canonical, sit
 
 ## Public diagnostics
 
-The stream shows masked IPv4/IPv6 addresses, optional daily HMAC source aliases and fixed path patterns — never full IPs or original unknown URLs. Old records have no source details. **Before deploying this update, apply only migration `0002_public_diagnostics.sql` to the existing production database.** Add encrypted `SOURCE_HASH_KEY` in Pages settings to enable aliases; without it, masked addresses still work. See [deployment and privacy details](docs/PUBLIC_DIAGNOSTICS.md).
+The stream shows masked IPv4/IPv6 addresses, optional daily HMAC source aliases and known path patterns or processed unknown paths — never full IPs. Unknown paths retain useful filenames/directories after heuristic masking; complete removal of sensitive information is not guaranteed. Old records have no source details. **Before deploying this update, apply only migration `0002_public_diagnostics.sql` to the existing production database.** Add encrypted `SOURCE_HASH_KEY` in Pages settings to enable aliases; without it, masked addresses still work. See [deployment and privacy details](docs/PUBLIC_DIAGNOSTICS.md).
 
 Event names use a shared endpoint catalogue (for example **PHPUnit probe**, **WordPress discovery**, **Exchange endpoint discovery**), not claims of exploitation. The API derives `event_type` from saved canonical targets or safe patterns without a schema change. Historical categories, filter groups and statistics remain as recorded; refined historical names are marked in the stream. A generic `/[unclassified]` without a useful saved pattern cannot be reconstructed. Newly recognized families use the normal global recording budget, not the unknown-only sub-budget.
+
+Unknown-path processing reuses `path_hint` and needs no additional migration. Query parameters are removed; suspected email, token and ID segments are masked; output is bounded to 240 characters/12 segments. Normal directory/file names may remain verbatim. Old redacted records cannot be restored. See [the diagnostics privacy details](docs/PUBLIC_DIAGNOSTICS.md#processed-unknown-paths-no-new-migration) before deployment.

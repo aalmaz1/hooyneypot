@@ -50,7 +50,7 @@ test('unknown events preserve fallback response and redact raw paths', async () 
   const queries = [];
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries.push(...s); } };
   const fallback = new Response('Safe 404', { status: 404 });
-  const response = await middleware({ request: new Request('https://example.test/unrecognized/SECRET?token=SECRET'), env: { DB: db }, next: () => fallback });
+  const response = await middleware({ request: new Request('https://example.test/unrecognized/reset/SECRET?token=SECRET'), env: { DB: db }, next: () => fallback });
   assert.equal(response, fallback);
   assert.equal(queries.length, 5);
   assert.equal(queries[2].args[1], UNKNOWN_LIMIT + 1);

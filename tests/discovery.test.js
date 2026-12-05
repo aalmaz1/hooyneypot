@@ -54,3 +54,12 @@ test('API and decoy responses request no indexing without changing safe decoy be
   assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.equal(await response.text(), 'Not found');
 });
+
+test('dashboard header only contains language controls, while event timestamps retain UTC context', async () => {
+  const { document } = parseHTML(await read('index.html'));
+  const header = document.querySelector('header');
+  assert.doesNotMatch(header.textContent, /CLOUDFLARE EDGE|UTC/);
+  assert.ok(header.querySelector('[data-language="en"]'));
+  assert.ok(header.querySelector('[data-language="ru"]'));
+  assert.match(document.querySelector('thead').textContent, /UTC/);
+});
