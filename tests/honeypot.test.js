@@ -26,7 +26,7 @@ test('database writes are bounded and contain no raw identifiers', async () => {
   const queries = [];
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(statements) { queries.push(...statements); } };
   await record(db, { category: 'secrets', target: '/.env', method: 'GET', country: 'DE' }, 1780000000);
-  assert.equal(queries.length, 4);
+  assert.equal(queries.length, 6);
   assert.equal(queries[2].args.at(-1), DAILY_LIMIT + 1);
   assert.equal(queries[3].args[10], DAILY_LIMIT);
 });
@@ -52,7 +52,7 @@ test('unknown events preserve fallback response and redact raw paths', async () 
   const fallback = new Response('Safe 404', { status: 404 });
   const response = await middleware({ request: new Request('https://example.test/unrecognized/reset/SECRET?token=SECRET'), env: { DB: db }, next: () => fallback });
   assert.equal(response, fallback);
-  assert.equal(queries.length, 5);
+  assert.equal(queries.length, 7);
   assert.equal(queries[2].args[1], UNKNOWN_LIMIT + 1);
   assert.ok(!JSON.stringify(queries).includes('SECRET'));
   assert.ok(JSON.stringify(queries).includes('/[unclassified]'));

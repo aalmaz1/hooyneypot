@@ -19,6 +19,7 @@
     "/sitemap.xml",
     "/404.html",
     "/radar.js",
-    "/time.js"
+    "/time.js",
+    "/history.js"
   ]
 }

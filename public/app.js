@@ -1,3 +1,4 @@
+import { renderHistory } from './history.js';
 import { createClock, timeMode } from './time.js';
 import { renderRadar } from './radar.js';
 import { EVENT_LABELS, describeStoredEvent } from '../lib/classification.js';
@@ -90,6 +91,31 @@ function showError() {
   $('notice').hidden = false;
   $('notice').textContent = t('Unable to load events. Check the D1 binding or try again later. You can explore the interface in demo mode.');
 }
+let historyData = null, historyFailed = false, historyLoading = false;
+const historyNow = new Date();
+$('history-month').value = historyNow.toISOString().slice(0, 7);
+$('history-month').max = $('history-month').value;
+$('history-month').min = new Date(Date.UTC(historyNow.getUTCFullYear(), historyNow.getUTCMonth() - 11, 1)).toISOString().slice(0, 7);
+$('history-load').addEventListener('click', async () => {
+  if (historyLoading) return;
+  historyLoading = true; historyFailed = false; $('history-load').disabled = true; $('history-month').disabled = true;
+  $('history-status').textContent = t('Loading history…');
+  try {
+    const response = await fetch('/api/history?month=' + encodeURIComponent($('history-month').value), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('unavailable');
+    historyData = await response.json();
+    renderHistory(document, historyData, t, locale());
+  } catch {
+    historyData = null; historyFailed = true;
+    $('history-total').textContent = '—'; $('history-bars').replaceChildren(); $('history-categories').replaceChildren(); $('history-start').textContent = '';
+    $('history-status').textContent = t('History unavailable. Try again.');
+  } finally { historyLoading = false; $('history-load').disabled = false; $('history-month').disabled = false; }
+});
+$('history-month').addEventListener('change', () => {
+  historyData = null; historyFailed = false;
+  $('history-total').textContent = '—'; $('history-bars').replaceChildren(); $('history-categories').replaceChildren(); $('history-start').textContent = '';
+  $('history-status').textContent = t('Choose a month and load history.');
+});
 // Capture only the original static DOM, never event data or user-controlled content.
 const staticText = [];
 const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
@@ -114,6 +140,8 @@ function applyLanguage() {
   for (const [el, attr, original] of staticAttributes) el.setAttribute(attr, t(original));
   document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
   render();
+  if (historyData) renderHistory(document, historyData, t, locale());
+  else $('history-status').textContent = t(historyLoading ? 'Loading history…' : historyFailed ? 'History unavailable. Try again.' : 'Choose a month and load history.');
   $('demo').textContent = demo ? '↩ ' + t('Real events') : '◈ ' + t('Demo mode');
   if (disconnected && !demo) showError();
 }
