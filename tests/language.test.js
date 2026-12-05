@@ -66,7 +66,7 @@ test('language switch translates static/dynamic UI and persists without resettin
 test('the actual browser bundle initializes controls without module imports, including blocked storage', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const bundle = await readFile(new URL('../public/app.bundle.js', import.meta.url), 'utf8');
-  assert.match(html, /src="\/app\.bundle\.js\?v=9" defer/);
+  assert.match(html, /src="\/app\.bundle\.js\?v=10" defer/);
   assert.doesNotMatch(bundle, /^import /m);
   const { document, window } = parseHTML(html);
   const storage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };

@@ -18,6 +18,7 @@
     "/decoys.html",
     "/sitemap.xml",
     "/404.html",
-    "/radar.js"
+    "/radar.js",
+    "/time.js"
   ]
 }

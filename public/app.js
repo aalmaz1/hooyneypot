@@ -1,3 +1,4 @@
+import { createClock, timeMode } from './time.js';
 import { renderRadar } from './radar.js';
 import { EVENT_LABELS, describeStoredEvent } from '../lib/classification.js';
 import { translate, localeFor, supportedLanguage } from './i18n.js';
@@ -6,6 +7,16 @@ let language = 'en';
 try { language = supportedLanguage(localStorage.getItem('hooyneypot-language')); } catch { /* Storage may be disabled. */ }
 const t = text => translate(text, language);
 const locale = () => localeFor(language);
+let selectedTimeMode = 'local';
+try { selectedTimeMode = timeMode(localStorage.getItem('hooyneypot-time-mode')); } catch { /* In-memory preference still works. */ }
+const clock = () => createClock({ mode: selectedTimeMode, locale: locale() });
+function updateTimeControls() {
+  const zone = clock().zone;
+  $('event-time-heading').textContent = t('TIME') + ' · ' + zone;
+  $('time-zone-label').textContent = zone;
+  document.querySelectorAll('[data-time-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.timeMode === selectedTimeMode)));
+}
+
 const categories = { secrets: 'Secret probes', cms: 'CMS probes', login: 'Login panel', files: 'File probes', services: 'Service discovery', api: 'API discovery', config: 'Configuration probes', unknown: 'Unclassified request' };
 let regions = new Intl.DisplayNames([language], { type: 'region' });
 let disconnected = false;
@@ -17,23 +28,25 @@ function demoData() {
   const events = Array.from({ length: 32 }, (_, i) => describeStoredEvent({ id: i, created_at: now - i * 137, category: paths[i % 5][0], target: paths[i % 5][1], method: i % 4 ? 'GET' : 'POST', country: ['DE', 'US', 'NL', 'FR', 'SG'][i % 5], masked_ip: '192.0.2.xxx', source_id: 'demo-source-' + (i % 5), path_hint: paths[i % 5][1] }));
   return { events, stats: { total: 1248, countries: 23, secrets: 386 }, hours: Array.from({ length: 24 }, (_, i) => ({ hour: Math.floor(now / 3600) * 3600 - (23 - i) * 3600, count: [14, 26, 18, 35, 25, 49, 32, 15, 48, 36, 73, 50, 34, 62, 46, 95, 42, 65, 84, 57, 38, 62, 99, 142][i] })), targets: paths.map((p, i) => ({ target: p[1], count: [386, 301, 246, 193, 122][i] })), limited: false, updatedAt: now };
 }
-function updateRadar() { renderRadar(document, { data, demo, disconnected, t, locale: locale() }); }
+function updateRadar() { renderRadar(document, { data, demo, disconnected, t, locale: locale(), clock: clock() }); }
 function render() {
+  updateTimeControls();
   updateRadar();
   if (!data) return;
+  const displayClock = clock();
   for (const key of ['total', 'countries', 'secrets']) $(key).textContent = Number(data.stats[key] || 0).toLocaleString(locale());
   $('chart-total').textContent = Number(data.stats.total || 0).toLocaleString(locale());
   const hour = Math.floor(data.updatedAt / 3600) * 3600;
   const values = Array.from({ length: 24 }, (_, i) => data.hours.find(x => x.hour === hour - (23 - i) * 3600)?.count || 0);
   const max = Math.max(...values, 1);
-  $('bars').replaceChildren(...values.map((v, i) => { const bar = element('div', '', 'bar'); bar.style.height = `${Math.max(2, v / max * 100)}%`; bar.title = `${new Date((hour - (23 - i) * 3600) * 1000).toISOString().slice(11, 16)} UTC: ${v}`; return bar; }));
+  $('bars').replaceChildren(...values.map((v, i) => { const bar = element('div', '', 'bar'); bar.style.height = `${Math.max(2, v / max * 100)}%`; bar.title = `${displayClock.full(hour - (23 - i) * 3600)}: ${v}`; return bar; }));
   $('targets').replaceChildren(...data.targets.map(t => { const row = element('div', '', 'target-row'); row.append(element('code', t.target), element('span', Number(t.count).toLocaleString(locale()))); const line = element('i', ''); line.style.width = `${t.count / Math.max(1, ...data.targets.map(x => x.count)) * 100}%`; row.append(line); return row; }));
   if (!data.targets.length) $('targets').append(element('p', t('Targets will appear after the first events.'), 'muted'));
   const events = data.events.filter(e => filter === 'all' || e.category === filter);
   $('event-count').textContent = events.length;
   $('events').replaceChildren(...events.map(e => {
     const row = document.createElement('tr');
-    const time = element('td', new Date(e.created_at * 1000).toISOString().slice(11, 19)); time.title = new Date(e.created_at * 1000).toISOString();
+    const time = element('td', displayClock.time(e.created_at)); time.title = displayClock.full(e.created_at);
     let country = t('Unknown'); try { if (e.country !== 'XX') country = regions.of(e.country); } catch { /* Unknown code */ }
     const label = element('td', ''); label.title = t('Endpoint pattern match, not a confirmed attack.'); label.append(element('span', t(EVENT_LABELS[e.event_type] || categories[e.category] || 'Request'), `tag ${e.category}`));
     if (e.category === 'unknown' && e.event_type && e.event_type !== 'unknown') label.append(element('small', t('Identified from saved pattern'), 'event-basis'));
@@ -45,7 +58,7 @@ function render() {
   }));
   if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 6; row.append(cell); $('events').append(row); }
   $('status').textContent = demo ? t('Demo · simulated events') : t('Monitoring active');
-  $('updated').textContent = t('Updated') + ' ' + new Date(data.updatedAt * 1000).toLocaleTimeString(locale(), { timeZone: 'UTC', hour12: false }) + ' UTC';
+  $('updated').textContent = t('Updated') + ' ' + displayClock.labeled(data.updatedAt);
   $('notice').hidden = !demo && !data.limited;
   $('notice').textContent = demo ? t('DEMO: All figures and events are simulated. They are not saved to the log.') : t('Daily recording limit reached. The log is incomplete; new events are temporarily not being saved.');
   if (disconnected && !demo) showError();
@@ -106,6 +119,11 @@ document.querySelectorAll('[data-language]').forEach(button => button.addEventLi
   language = supportedLanguage(button.dataset.language);
   try { localStorage.setItem('hooyneypot-language', language); } catch { /* Non-persistent switch still works. */ }
   applyLanguage();
+}));
+document.querySelectorAll('[data-time-mode]').forEach(button => button.addEventListener('click', () => {
+  selectedTimeMode = timeMode(button.dataset.timeMode);
+  try { localStorage.setItem('hooyneypot-time-mode', selectedTimeMode); } catch { /* Storage can be disabled. */ }
+  render();
 }));
 applyLanguage();
 

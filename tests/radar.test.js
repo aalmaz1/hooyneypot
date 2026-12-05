@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
+import { createClock } from '../public/time.js';
 import { renderRadar } from '../public/radar.js';
 import { translate } from '../public/i18n.js';
 
 const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 function setup() {
   const { document } = parseHTML(html);
-  const state = { data: null, demo: false, disconnected: false, t: text => translate(text, 'en'), locale: 'en-GB' };
+  const state = { data: null, demo: false, disconnected: false, t: text => translate(text, 'en'), locale: 'en-GB', clock: createClock({ mode: 'utc' }) };
   return { document, state, render: () => renderRadar(document, state) };
 }
 function sample(total = 32, latest = 1796400000) {
