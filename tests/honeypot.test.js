@@ -28,7 +28,7 @@ test('database writes are bounded and contain no raw identifiers', async () => {
   await record(db, { category: 'secrets', target: '/.env', method: 'GET', country: 'DE' }, 1780000000);
   assert.equal(queries.length, 4);
   assert.equal(queries[2].args.at(-1), DAILY_LIMIT + 1);
-  assert.equal(queries[3].args[9], DAILY_LIMIT);
+  assert.equal(queries[3].args[10], DAILY_LIMIT);
 });
 
 test('expanded decoys have fixed categories and never retain arbitrary suffixes', () => {

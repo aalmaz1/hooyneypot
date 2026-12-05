@@ -98,3 +98,9 @@ Unknown-path processing reuses `path_hint` and needs no additional migration. Qu
 ### Display time zone
 
 Times default to the visitor’s browser/device time zone, not IP geolocation. The **Local / UTC** control beside the event stream remembers the choice locally. The stream, radar, chart tooltips and update timestamp follow the same mode; event tooltips include the full date and UTC offset to disambiguate midnight and daylight-saving transitions. Stored timestamps, rolling 24-hour statistics, daily aliases and daily recording limits remain unchanged (daily boundaries are UTC). No database migration or secret change is required.
+
+### Client column
+
+The public log stores only an allowlisted User-Agent family (for example Chrome, curl or python-requests), without the raw header or versions. This self-reported value can be spoofed and does not identify bots or people. Unrecognized clients appear as Other; missing headers and historical events show No data.
+
+Before deploying this version to an existing D1 database, apply `migrations/0003_client_family.sql` once through the D1 console (`ALTER TABLE events ADD COLUMN client TEXT;`). Do not blindly apply all remote migrations to the manually initialized production database. Deploy the updated application after the migration. No secret changes are needed.

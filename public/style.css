@@ -82,3 +82,5 @@ td:nth-child(5){min-width:150px;max-width:340px;white-space:normal;overflow-wrap
 .journal-actions .time-switch button[aria-pressed="true"]{color:var(--lime);border-color:#c5ee8633;background:#c5ee8610}
 #radar-latest{overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:600px){.journal>.panel-heading{align-items:flex-start;flex-wrap:wrap}.journal-actions{justify-content:flex-start;gap:12px}.time-controls{gap:6px}#event-time-heading{max-width:180px;white-space:normal;line-height:1.6}}
+
+.event-client { min-width: 110px; white-space: normal; overflow-wrap: anywhere; }

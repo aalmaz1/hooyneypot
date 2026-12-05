@@ -1,4 +1,8 @@
 export const messages = {
+  "CLIENT": "КЛИЕНТ",
+  "No data": "Нет данных",
+  "Other client": "Другой клиент",
+  "Reported User-Agent family; can be spoofed. Not proof of a bot or person.": "Семейство клиента из User-Agent; можно подделать. Не доказывает, что это бот или человек.",
   "TIME": "ВРЕМЯ",
   "Local": "Местное",
   "Browser time zone": "Часовой пояс браузера",
