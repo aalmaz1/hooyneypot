@@ -51,7 +51,7 @@ test('unknown storage receives only processed path; fallback, category and budge
   const fallback = new Response('Safe 404', { status: 404 });
   const response = await onRequest({ request: new Request('https://example.test/new-panel/reset-password/shortSecret?key=querySecret'), env: { DB: db }, next: () => fallback });
   assert.equal(response, fallback);
-  assert.equal(queries.length, 5, 'unknown sub-budget still used');
+  assert.equal(queries.length, 7, 'unknown sub-budget still used');
   const stored = JSON.stringify(queries);
   assert.ok(stored.includes('/new-panel/reset-password/[token]'));
   assert.ok(stored.includes('/[unclassified]'));

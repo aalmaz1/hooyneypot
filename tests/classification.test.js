@@ -73,7 +73,7 @@ test('new PHPUnit requests are classified before unknown handling and use the kn
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
   const response = await middleware({ request: new Request('https://example.test/vendor/phpunit/SECRET?token=SECRET'), env: { DB: db }, next() { assert.fail('recognized probe must not fall through'); } });
   assert.equal(response.status, 404);
-  assert.equal(queries.length, 4);
+  assert.equal(queries.length, 6);
   assert.ok(JSON.stringify(queries).includes('/vendor/phpunit/…'));
   assert.ok(!JSON.stringify(queries).includes('SECRET'));
 });

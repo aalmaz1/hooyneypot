@@ -25,6 +25,7 @@ It is an observation tool—not an intrusion prevention system, an exploit sandb
 | Event stream | Recorded requests with timestamps, masked sources, approximate countries, endpoint labels, paths, methods and client families |
 | Category filters | Separate configuration, CMS, login, file, service, API and unclassified requests |
 | Activity overview | Rolling 24-hour counts, hourly activity and frequently requested targets |
+| Monthly history | Daily recorded-request totals and category breakdowns, with UTC calendar boundaries and recording-limit markers |
 | Signal monitor | A schematic of recent fetched events—not a geographic map or a separate traffic sensor |
 | Local / UTC | Consistent time display across the journal, chart tooltips and monitor; browser-local by default |
 | EN / RU | English and Russian interface with a saved language preference |
@@ -82,7 +83,8 @@ Do not submit real secrets or personal information to the decoys. These statemen
 ## Operational boundaries
 
 - **Recording limits:** up to **5,000 events per UTC day**, including at most **250 unclassified events**. These are storage budgets, not rate limits or caps on Functions/D1 usage and costs.
-- **Retention:** events older than seven days are excluded from API results. Cleanup runs on the next recording attempt, not on a schedule; database backups are separate.
+- **Retention:** detailed events older than seven days are excluded from API results. Separate daily counts by category and limit markers cover the current UTC month and eleven preceding months; no source addresses, aliases, paths or clients are retained in these aggregates. Cleanup runs on the next recording attempt, not on a schedule; database backups are separate.
+- **History coverage:** collection begins when history storage is initialized, without reconstructing past months. The first day and current day/month are partial. Days without observations are not presented as proof of zero traffic; limit markers do not detect every possible outage. History always shows stored observations, even while the main dashboard is in demo mode.
 - **Incomplete visibility:** upstream blocks, storage failures and exhausted budgets can prevent requests from appearing. The dashboard is not a complete network trace.
 - **Time semantics:** stored timestamps and rolling statistics do not change with the display zone. Daily budgets and source aliases use UTC day boundaries.
 
