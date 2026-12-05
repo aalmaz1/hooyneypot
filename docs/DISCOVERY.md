@@ -25,7 +25,7 @@ Production URL: https://hooyneypot.pages.dev/
 
 ## Honest launch post (adapt before publishing)
 
-> I built Hooyneypot, an open-source, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store IP addresses, credentials or request bodies. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
+> I built Hooyneypot, an open-source, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store raw IP addresses, credentials or request bodies; public diagnostics include masked network prefixes, optional daily aliases and fixed path hints. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
 >
 > Experiment: https://hooyneypot.pages.dev/experiment
 > Dashboard: https://hooyneypot.pages.dev/

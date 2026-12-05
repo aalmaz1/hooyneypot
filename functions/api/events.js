@@ -5,10 +5,10 @@ export async function onRequest({ request, env }) {
   const now = Math.floor(Date.now() / 1000);
   try {
     const results = await env.DB.batch([
-      env.DB.prepare('SELECT id,created_at,category,target,method,country FROM events WHERE created_at >= ? ORDER BY id DESC LIMIT 80').bind(now - RETENTION),
+      env.DB.prepare('SELECT id,created_at,category,target,method,country,masked_ip,source_id,path_hint FROM events WHERE created_at >= ? ORDER BY id DESC LIMIT 80').bind(now - RETENTION),
       env.DB.prepare('SELECT COUNT(*) AS total, COUNT(DISTINCT CASE WHEN country != \'XX\' THEN country END) AS countries, SUM(CASE WHEN category = \'secrets\' THEN 1 ELSE 0 END) AS secrets FROM events WHERE created_at >= ?').bind(now - 86400),
       env.DB.prepare('SELECT CAST(created_at / 3600 AS INTEGER) * 3600 AS hour, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY hour ORDER BY hour').bind(now - 86400),
-      env.DB.prepare('SELECT target, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY target ORDER BY count DESC LIMIT 5').bind(now - 86400),
+      env.DB.prepare('SELECT COALESCE(path_hint,target) AS target, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY COALESCE(path_hint,target) ORDER BY count DESC LIMIT 5').bind(now - 86400),
       env.DB.prepare('SELECT count FROM budgets WHERE day = ?').bind(new Date(now * 1000).toISOString().slice(0, 10))
     ]);
     return json({ events: results[0].results, stats: results[1].results[0], hours: results[2].results, targets: results[3].results, limited: (results[4].results[0]?.count || 0) > DAILY_LIMIT, updatedAt: now });
