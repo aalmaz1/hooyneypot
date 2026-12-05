@@ -37,6 +37,7 @@ The stream displays the latest **80 events within seven days**. The dashboard po
 
 **A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests. The log does not automatically distinguish these sources.
 
+- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted path placeholders are counted separately, not presented as a single requested URL. Their requests remain in overall statistics; useful processed unknown paths remain in the ranking.
 - **Event labels describe endpoint patterns.** A request to `/.env` is a configuration-file probe, not evidence that a secret was exposed. Eligible unknown 404 paths remain **Unclassified** rather than being declared attacks.
 - **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution. Countries describe approximate network geolocation, not a person's location.
 - **Client names are self-reported.** The User-Agent family can be spoofed. A browser name does not establish a human visitor; a crawler name does not verify the sender.

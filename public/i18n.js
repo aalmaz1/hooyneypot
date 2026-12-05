@@ -1,4 +1,10 @@
 export const messages = {
+  "Path not recorded": "Путь не сохранён",
+  "Path redacted": "Путь скрыт",
+  "The requested path was not stored for this event and cannot be recovered.": "Путь этого запроса не был сохранён; восстановить его невозможно.",
+  "No available paths in the past 24 hours.": "Нет доступных путей за последние 24 часа.",
+  "Recorded paths · past 24 hours · processed where needed.": "Записанные пути · последние 24 часа · при необходимости обработаны.",
+  "requests have no available path; included in totals, not ranked.": "запросов без доступного пути; учтены в итогах, но не в рейтинге.",
   "History": "История",
   "No recorded observations · UTC": "Нет записанных наблюдений · UTC",
   "Monthly history": "История по месяцам",

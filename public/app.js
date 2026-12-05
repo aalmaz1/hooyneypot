@@ -42,7 +42,9 @@ function render() {
   const max = Math.max(...values, 1);
   $('bars').replaceChildren(...values.map((v, i) => { const bar = element('div', '', 'bar'); bar.style.height = `${Math.max(2, v / max * 100)}%`; bar.title = `${displayClock.full(hour - (23 - i) * 3600)}: ${v}`; return bar; }));
   $('targets').replaceChildren(...data.targets.map(t => { const row = element('div', '', 'target-row'); row.append(element('code', t.target), element('span', Number(t.count).toLocaleString(locale()))); const line = element('i', ''); line.style.width = `${t.count / Math.max(1, ...data.targets.map(x => x.count)) * 100}%`; row.append(line); return row; }));
-  if (!data.targets.length) $('targets').append(element('p', t('Targets will appear after the first events.'), 'muted'));
+  if (!data.targets.length) $('targets').append(element('p', t('No available paths in the past 24 hours.'), 'muted'));
+  $('targets-note').textContent = t('Recorded paths · past 24 hours · processed where needed.');
+  if (data.unavailablePathCount) $('targets-note').textContent += ' ' + Number(data.unavailablePathCount).toLocaleString(locale()) + ' ' + t('requests have no available path; included in totals, not ranked.');
   const events = data.events.filter(e => filter === 'all' || e.category === filter);
   $('event-count').textContent = events.length;
   $('events').replaceChildren(...events.map(e => {
@@ -53,8 +55,11 @@ function render() {
     if (e.category === 'unknown' && e.event_type && e.event_type !== 'unknown') label.append(element('small', t('Identified from saved pattern'), 'event-basis'));
     const source = element('td', '', 'event-source');
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
-    const target = element('td', e.path_hint || e.target);
-    target.title = e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
+    const savedPath = e.path_hint || e.target;
+    const missingPath = savedPath === '/[unclassified]';
+    const hiddenPath = savedPath === '/[redacted]';
+    const target = element('td', missingPath ? t('Path not recorded') : hiddenPath ? t('Path redacted') : savedPath);
+    target.title = missingPath ? t('The requested path was not stored for this event and cannot be recovered.') : e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
     const client = element('td', e.client === 'Other' ? t('Other client') : (e.client || t('No data')), 'event-client');
     client.title = t('Reported User-Agent family; can be spoofed. Not proof of a bot or person.');
     row.append(time, source, element('td', country), label, target, element('td', e.method), client); return row;
