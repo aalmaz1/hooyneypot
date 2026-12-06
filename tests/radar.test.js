@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
-import { createClock } from '../public/time.js';
-import { renderRadar } from '../public/radar.js';
-import { translate } from '../public/i18n.js';
+import { createClock } from '../src/time.js';
+import { renderRadar } from '../src/radar.js';
+import { translate } from '../src/i18n.js';
 
 const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 function setup() {

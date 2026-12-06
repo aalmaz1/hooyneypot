@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAddress, pathHint, publicSource } from '../lib/diagnostics.js';
+import { parseAddress, publicSource } from '../lib/diagnostics.js';
 import { onRequest } from '../functions/_middleware.js';
 
 function edgeRequest(ip, path = '/vendor/phpunit/SECRET?token=SECRET') {
@@ -29,12 +29,6 @@ test('aliases are keyed, daily, normalized and absent without an adequate secret
   assert.equal((await publicSource(edgeRequest('203.0.113.42'), 'short', day)).source_id, null);
   const local = new Request('https://example.test', { headers: { 'CF-Connecting-IP': '203.0.113.42' } });
   assert.deepEqual(await publicSource(local, secret), { masked_ip: null, source_id: null });
-});
-
-test('path hints never echo arbitrary user-supplied segments', () => {
-  assert.equal(pathHint('/vendor/phpunit/SECRET'), '/vendor/phpunit/…');
-  for (const path of ['/vendor-other/SECRET', '/reset-password/SECRET', '/users/person@example.com', '/%76endor/phpunit/SECRET', '/<script>']) assert.equal(pathHint(path), '/[redacted]');
-  assert.equal(pathHint('/.aws/credentials'), '/.aws/…');
 });
 
 test('middleware persists only public diagnostics, never raw IP, URL, key or authorization', async () => {

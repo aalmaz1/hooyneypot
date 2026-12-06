@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { parseHTML } from 'linkedom';
 import { record } from '../lib/honeypot.js';
 import { onRequest, monthWindow } from '../functions/api/history.js';
-import { renderHistory } from '../public/history.js';
-import { translate } from '../public/i18n.js';
+import { renderHistory } from '../src/history.js';
+import { translate } from '../src/i18n.js';
 
 test('history window crosses year boundaries and validates input before querying', async () => {
   assert.deepEqual(monthWindow(new Date('2026-01-31T23:59:59Z')), { current: '2026-01', first: '2025-02' });

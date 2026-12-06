@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
-import { translate, localeFor, supportedLanguage } from '../public/i18n.js';
+import { translate, localeFor, supportedLanguage } from '../src/i18n.js';
 
 test('English is the default; supported translations have safe fallbacks', () => {
   assert.equal(supportedLanguage(null), 'en');
@@ -28,7 +28,7 @@ test('language switch translates static/dynamic UI and persists without resettin
   globalThis.setInterval = () => 0;
   const click = selector => document.querySelector(selector).dispatchEvent(new window.Event('click'));
   try {
-    await import(`../public/app.js?test=${Date.now()}`);
+    await import(`../src/app.js?test=${Date.now()}`);
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(document.documentElement.lang, 'en');
     click('#demo');
