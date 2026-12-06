@@ -104,16 +104,6 @@ If a request accidentally leaves personal data or a secret in a public processed
 - `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
 
-## Maintenance commands
-
-For authorized maintenance (see **Authorship and permissions** below):
-
-- `npm run build` — bundle `src/app.js` into `public/app.bundle.js`
-- `npm test` — rebuild the bundle and run all tests (`node --test`; requires Node.js and `python3` with `sqlite3` for the SQLite schema/trigger tests)
-- `npm run db:local` — apply D1 migrations locally via Wrangler
-- `npm run dev` — rebuild and run `wrangler pages dev public --ip 0.0.0.0` (optional `SOURCE_HASH_KEY` of at least 32 characters in ignored `.dev.vars`)
-- `npm run deploy` — rebuild and deploy `public/` via Wrangler
-
 ## Authorship and permissions
 
 Created and maintained by **[aalmaz1](https://github.com/aalmaz1)**.
