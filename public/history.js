@@ -1,7 +1,14 @@
+import { CATEGORY_LABELS } from '../lib/classification.js';
+export function createElement(document, tag, text, className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
 // All history dates are calendar dates in UTC, independent of the display clock.
 export function renderHistory(document, data, t, locale) {
   const $ = id => document.getElementById(id);
-  const node = (tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; return el; };
+  const node = (tag, text, className) => createElement(document, tag, text, className);
   const start = new Date(data.startedAt * 1000).toISOString().slice(0, 10);
   const today = new Date(data.updatedAt * 1000).toISOString().slice(0, 10);
   const totals = new Map(); const categories = new Map();
@@ -26,6 +33,5 @@ export function renderHistory(document, data, t, locale) {
     bar.append(fill, node('small', String(i))); bars.push(bar);
   }
   $('history-bars').replaceChildren(...bars);
-  const labels = { secrets: 'Secret probes', cms: 'CMS probes', login: 'Login panel', files: 'File probes', services: 'Service discovery', api: 'API discovery', config: 'Configuration probes', unknown: 'Unclassified request' };
-  $('history-categories').replaceChildren(...[...categories].sort((a,b) => b[1]-a[1]).map(([category,count]) => node('span', t(labels[category] || 'Unclassified request') + ': ' + count.toLocaleString(locale))));
+  $('history-categories').replaceChildren(...[...categories].sort((a,b) => b[1]-a[1]).map(([category,count]) => node('span', t(CATEGORY_LABELS[category] || 'Unclassified request') + ': ' + count.toLocaleString(locale))));
 }

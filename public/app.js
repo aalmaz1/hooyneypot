@@ -1,7 +1,7 @@
-import { renderHistory } from './history.js';
+import { renderHistory, createElement } from './history.js';
 import { createClock, timeMode } from './time.js';
 import { renderRadar } from './radar.js';
-import { EVENT_LABELS, describeStoredEvent } from '../lib/classification.js';
+import { CATEGORY_LABELS, EVENT_LABELS, describeStoredEvent } from '../lib/classification.js';
 import { translate, localeFor, supportedLanguage } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 let language = 'en';
@@ -18,11 +18,10 @@ function updateTimeControls() {
   document.querySelectorAll('[data-time-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.timeMode === selectedTimeMode)));
 }
 
-const categories = { secrets: 'Secret probes', cms: 'CMS probes', login: 'Login panel', files: 'File probes', services: 'Service discovery', api: 'API discovery', config: 'Configuration probes', unknown: 'Unclassified request' };
 let regions = new Intl.DisplayNames([language], { type: 'region' });
 let disconnected = false;
 let demo = false, filter = 'all', data = null, loading = false;
-function element(tag, text, cls) { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; }
+const element = (tag, text, cls) => createElement(document, tag, text, cls);
 function demoData() {
   const now = Math.floor(Date.now() / 1000);
   const paths = [['secrets', '/.env'], ['cms', '/wp-login.php'], ['login', '/admin'], ['files', '/backup.zip'], ['secrets', '/.git/config']];
@@ -51,7 +50,7 @@ function render() {
     const row = document.createElement('tr');
     const time = element('td', displayClock.time(e.created_at)); time.title = displayClock.full(e.created_at);
     let country = t('Unknown'); try { if (e.country !== 'XX') country = regions.of(e.country); } catch { /* Unknown code */ }
-    const label = element('td', ''); label.title = t('Endpoint pattern match, not a confirmed attack.'); label.append(element('span', t(EVENT_LABELS[e.event_type] || categories[e.category] || 'Request'), `tag ${e.category}`));
+    const label = element('td', ''); label.title = t('Endpoint pattern match, not a confirmed attack.'); label.append(element('span', t(EVENT_LABELS[e.event_type] || CATEGORY_LABELS[e.category] || 'Request'), `tag ${e.category}`));
     if (e.category === 'unknown' && e.event_type && e.event_type !== 'unknown') label.append(element('small', t('Identified from saved pattern'), 'event-basis'));
     const source = element('td', '', 'event-source');
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
