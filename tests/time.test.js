@@ -2,14 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
-import { createClock, timeMode } from '../public/time.js';
+import { createClock, timeMode } from '../src/time.js';
 const timestamp = Date.parse('2026-01-01T18:04:05Z') / 1000;
 
 test('local formatting uses the browser zone, including dates crossing midnight', () => {
   const local = createClock({ localZone: 'Asia/Seoul', locale: 'en-GB' });
   assert.equal(local.zone, 'Asia/Seoul');
   assert.equal(local.time(timestamp), '03:04:05');
-  assert.equal(local.short(timestamp), '03:04');
   assert.match(local.full(timestamp), /02 Jan 2026/);
   assert.match(local.full(timestamp), /GMT\+09:00/);
   assert.equal(local.labeled(timestamp), '03:04:05 Asia/Seoul');

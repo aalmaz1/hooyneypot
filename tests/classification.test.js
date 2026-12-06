@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchPath, pathHint, classify, describeStoredEvent, EVENT_LABELS } from '../lib/classification.js';
-import { messages } from '../public/i18n.js';
+import { matchPath, classify, describeStoredEvent, EVENT_LABELS } from '../lib/classification.js';
+import { messages } from '../src/i18n.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequest as api } from '../functions/api/events.js';
 
@@ -31,7 +31,6 @@ const cases = [
 test('specific rules precede generic families and expose only canonical vocabulary', () => {
   for (const [path, event_type, category, target] of cases) {
     assert.deepEqual(matchPath(path), { event_type, category, target }, path);
-    assert.equal(pathHint(path), target, path);
     assert.deepEqual(classify(path), { category, target }, path);
     assert.equal(describeStoredEvent({ target, path_hint: target }).event_type, event_type, path);
   }
@@ -44,7 +43,7 @@ test('similar strings, encoded segments and generic directories do not imply a k
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
     assert.equal(classify(path), null);
     assert.equal(matchPath(path).event_type, 'unknown');
-    assert.ok(!pathHint(path).includes('SECRET'));
+    assert.ok(!matchPath(path).target.includes('SECRET'));
   }
 });
 

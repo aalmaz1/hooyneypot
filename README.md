@@ -2,6 +2,8 @@
 
 **Observing web scanning through a public, low-interaction honeypot.**
 
+**Status:** Active public research pilot (`v1.0`).
+
 [Live dashboard](https://hooyneypot.pages.dev/) · [About the experiment](https://hooyneypot.pages.dev/experiment) · [Decoy field guide](https://hooyneypot.pages.dev/decoys)
 
 ## Purpose
@@ -23,7 +25,7 @@ It is an observation tool—not an intrusion prevention system, an exploit sandb
 | View | Purpose |
 | --- | --- |
 | Event stream | Recorded requests with timestamps, masked sources, approximate countries, endpoint labels, paths, methods and client families |
-| Category filters | Separate configuration, CMS, login, file, service, API and unclassified requests |
+| Category filters | Separate secret probes, CMS, login, file, service, API, configuration and unclassified requests |
 | Activity overview | Rolling 24-hour counts, hourly activity and frequently requested targets |
 | Monthly history | Daily recorded-request totals and category breakdowns, with UTC calendar boundaries and recording-limit markers |
 | Signal monitor | A schematic of recent fetched events—not a geographic map or a separate traffic sensor |
@@ -31,14 +33,14 @@ It is an observation tool—not an intrusion prevention system, an exploit sandb
 | EN / RU | English and Russian interface with a saved language preference |
 | Demo mode | Explicitly labeled, browser-only simulated data for exploring the interface |
 
-The stream displays the latest **80 events within seven days**. The dashboard polls every **30 seconds** while visible and outside demo mode. Language and time-display preferences are saved locally when browser storage is available.
+The stream displays the latest **80 events within seven days**. The dashboard polls the live events API every **30 seconds** while visible and outside demo mode; monthly history loads on demand. Language and time-display preferences are saved locally when browser storage is available.
 
 ## Reading the evidence
 
 **A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests. The log does not automatically distinguish these sources.
 
 - **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted path placeholders are counted separately, not presented as a single requested URL. Their requests remain in overall statistics; useful processed unknown paths remain in the ranking.
-- **Event labels describe endpoint patterns.** A request to `/.env` is a configuration-file probe, not evidence that a secret was exposed. Eligible unknown 404 paths remain **Unclassified** rather than being declared attacks.
+- **Event labels describe endpoint patterns.** A request to `/.env` is an environment-file probe (under **Secret probes**), not evidence that a secret was exposed. Eligible unknown 404 paths remain **Unclassified** rather than being declared attacks.
 - **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution. Countries describe approximate network geolocation, not a person's location.
 - **Client names are self-reported.** The User-Agent family can be spoofed. A browser name does not establish a human visitor; a crawler name does not verify the sender.
 - **Demo data is separate from stored observations.** It is generated in the browser and never written to the event log. API failures are shown as errors, not replaced with simulated activity.
@@ -53,14 +55,14 @@ Request to a recognized decoy or eligible unknown 404 path
     → 404 response
 
 Dashboard
-    → read-only events API
-    → stored observations and aggregates
-    → event stream, charts and signal monitor
+    → read-only APIs (GET /api/events, GET /api/history?month=YYYY-MM)
+    → stored observations and daily aggregates
+    → event stream, charts, signal monitor and monthly history
 ```
 
-Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary dashboard and API visits are not recorded as decoy events. Known targets use canonical paths or family patterns; eligible unknown paths are processed before publication.
+Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary dashboard and API visits are not recorded as decoy events. Exact decoys and recognized family prefixes use fixed canonical patterns; recognized backup/configuration filenames at arbitrary depth and eligible unknown paths are processed before storage.
 
-**Stack:** Cloudflare Pages · Pages Functions · D1 / SQLite · vanilla JavaScript and CSS · esbuild.
+**Stack:** Cloudflare Pages · Pages Functions · D1 / SQLite · vanilla JavaScript and CSS · esbuild · `node:test` (`linkedom`).
 
 ## Data and privacy
 
@@ -68,18 +70,20 @@ Recorded diagnostics are public. The application limits what it retains:
 
 | Data | Handling |
 | --- | --- |
-| Event details | Timestamp, category, canonical target, HTTP method and approximate country |
+| Event details | Timestamp, category, canonical target, allowlisted HTTP method (`GET`, `POST`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `PATCH`, or `OTHER`) and approximate country |
 | Source address | Masked to an IPv4 /24 or IPv6 /48 prefix; full IPs are used transiently, not stored |
 | Source alias | Optional keyed HMAC alias derived from the IP and UTC date; changes daily, not a person identifier |
 | Client | Allowlisted User-Agent family only; no raw header, versions or OS/device details retained |
-| Paths | Canonical patterns for known decoys; processed paths for eligible unknown requests |
+| Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized backup/configuration filenames and eligible unknown requests |
 | Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate unprocessed URL copies |
 
 Unknown-path processing removes query strings, masks suspected sensitive segments and bounds output to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, and heuristics can miss sensitive content. Masked addresses and daily aliases do not guarantee anonymity either.
 
 Missing client headers and historical records without client information show **No data**; unrecognized client families show **Other client**. Information not collected cannot be reconstructed later.
 
-Do not submit real secrets or personal information to the decoys. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
+Do not submit real secrets or personal information to the decoys. Ordinary visits to `/`, `/experiment`, `/decoys` and `/api/*` are not written to D1. The application sets no cookies and uses no third-party analytics or trackers; the dashboard optionally stores only `hooyneypot-language` and `hooyneypot-time-mode` in local browser storage (`localStorage`), which never leaves the browser.
+
+If a request accidentally leaves personal data or a secret in a public processed path and needs removal before the seven-day retention window expires, open a brief request via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
 
 ## Operational boundaries
 
@@ -88,6 +92,27 @@ Do not submit real secrets or personal information to the decoys. These statemen
 - **History coverage:** collection begins when history storage is initialized, without reconstructing past months. The first day and current day/month are partial. Days without observations are not presented as proof of zero traffic; limit markers do not detect every possible outage. History always shows stored observations, even while the main dashboard is in demo mode.
 - **Incomplete visibility:** upstream blocks, storage failures and exhausted budgets can prevent requests from appearing. The dashboard is not a complete network trace.
 - **Time semantics:** stored timestamps and rolling statistics do not change with the display zone. Daily budgets and source aliases use UTC day boundaries.
+
+## Repository layout
+
+- `functions/` — Cloudflare Pages middleware (`_middleware.js`) and read-only API endpoints (`GET /api/events`, `GET /api/history?month=YYYY-MM`)
+- `lib/` — shared endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client family normalization (`client.js`) and D1 recording helpers (`honeypot.js`)
+- `src/` — browser ES module sources bundled into `public/app.bundle.js` by `esbuild`
+- `public/` — static Cloudflare Pages output (`index.html`, `experiment.html`, `decoys.html`, `404.html`, `style.css`, `_headers`, `_routes.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`)
+- `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0004`)
+- `scripts/` — build script (`build.mjs`)
+- `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks
+- `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
+
+## Maintenance commands
+
+For authorized maintenance (see **Authorship and permissions** below):
+
+- `npm run build` — bundle `src/app.js` into `public/app.bundle.js`
+- `npm test` — rebuild the bundle and run all tests (`node --test`; requires Node.js and `python3` with `sqlite3` for the SQLite schema/trigger tests)
+- `npm run db:local` — apply D1 migrations locally via Wrangler
+- `npm run dev` — rebuild and run `wrangler pages dev public --ip 0.0.0.0` (optional `SOURCE_HASH_KEY` of at least 32 characters in ignored `.dev.vars`)
+- `npm run deploy` — rebuild and deploy `public/` via Wrangler
 
 ## Authorship and permissions
 

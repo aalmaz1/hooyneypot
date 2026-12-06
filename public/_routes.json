@@ -6,8 +6,6 @@
   "exclude": [
     "/",
     "/index.html",
-    "/app.js",
-    "/i18n.js",
     "/style.css",
     "/favicon.svg",
     "/robots.txt",
@@ -17,9 +15,6 @@
     "/decoys",
     "/decoys.html",
     "/sitemap.xml",
-    "/404.html",
-    "/radar.js",
-    "/time.js",
-    "/history.js"
+    "/404.html"
   ]
 }
