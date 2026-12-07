@@ -5,7 +5,7 @@ Production URL: https://hooyneypot.pages.dev/
 ## What the repository implements
 
 - Static, readable `/experiment` and `/decoys` pages: useful content without executing JavaScript.
-- Canonical URLs, unique titles/descriptions and Open Graph/Twitter text metadata on public landing pages. No fabricated social image, review counts or research results.
+- Canonical URLs, unique titles/descriptions, Open Graph/Twitter metadata and a shared 1200×630 social preview image (`/og-image.png`) on public landing pages. No fabricated statistics, review counts or research results.
 - A sitemap listing only the dashboard and educational pages.
 - robots.txt allows educational pages, requests that compliant crawlers avoid the API and selected traps, and advertises the sitemap. Robots directives are requests, not access controls; they do not force indexing or attract bots.
 - API and decoy responses carry `X-Robots-Tag: noindex, nofollow`. Actual decoys are not promoted as indexable content.

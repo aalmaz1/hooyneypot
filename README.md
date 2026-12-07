@@ -98,7 +98,7 @@ If a request accidentally leaves personal data or a secret in a public processed
 - `functions/` — Cloudflare Pages middleware (`_middleware.js`) and read-only API endpoints (`GET /api/events`, `GET /api/history?month=YYYY-MM`)
 - `lib/` — shared endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client family normalization (`client.js`) and D1 recording helpers (`honeypot.js`)
 - `src/` — browser ES module sources bundled into `public/app.bundle.js` by `esbuild`
-- `public/` — static Cloudflare Pages output (`index.html`, `experiment.html`, `decoys.html`, `404.html`, `style.css`, `_headers`, `_routes.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`)
+- `public/` — static Cloudflare Pages output (`index.html`, `experiment.html`, `decoys.html`, `404.html`, `style.css`, `og-image.png`, `_headers`, `_routes.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`)
 - `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0004`)
 - `scripts/` — build script (`build.mjs`)
 - `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks

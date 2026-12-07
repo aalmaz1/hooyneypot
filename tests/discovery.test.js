@@ -21,6 +21,11 @@ test('public landing pages have distinct, coherent crawlable metadata and conten
     assert.equal(document.querySelector('link[rel="canonical"]').getAttribute('href'), origin + path);
     assert.equal(document.querySelector('meta[property="og:url"]').content, origin + path);
     assert.equal(document.querySelector('meta[property="og:title"]').content, title);
+    assert.equal(document.querySelector('meta[property="og:image"]').content, origin + '/og-image.png');
+    assert.equal(document.querySelector('meta[property="og:image:width"]').content, '1200');
+    assert.equal(document.querySelector('meta[property="og:image:height"]').content, '630');
+    assert.equal(document.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
+    assert.equal(document.querySelector('meta[name="twitter:image"]').content, origin + '/og-image.png');
     assert.equal(document.querySelector('meta[name="twitter:description"]').content, description);
     assert.ok(document.querySelector('a[href="/experiment"]'));
     assert.ok(document.querySelector('a[href="/decoys"]'));
@@ -42,7 +47,11 @@ test('sitemap lists only educational landing pages; discovery files bypass Funct
   assert.match(robots, /Disallow: \/api\//);
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   const routes = JSON.parse(await read('_routes.json'));
-  for (const path of ['/experiment', '/decoys', '/sitemap.xml']) assert.ok(routes.exclude.includes(path));
+  for (const path of ['/experiment', '/decoys', '/sitemap.xml', '/og-image.png']) assert.ok(routes.exclude.includes(path));
+  const og = await readFile(new URL('../public/og-image.png', import.meta.url));
+  assert.equal(og.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(og.readUInt32BE(16), 1200);
+  assert.equal(og.readUInt32BE(20), 630);
   const fallback = parseHTML(await read('404.html')).document;
   assert.match(fallback.querySelector('meta[name="robots"]').content, /noindex/);
 });
