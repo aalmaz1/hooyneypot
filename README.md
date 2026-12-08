@@ -39,11 +39,11 @@ The stream displays the latest **80 events within seven days**. The dashboard po
 
 **A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests. The log does not automatically distinguish these sources.
 
-- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted path placeholders are counted separately, not presented as a single requested URL. Their requests remain in overall statistics; useful processed unknown paths remain in the ranking.
+- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted `/[redacted]` placeholders never appear as requested URLs: they drop out of the rankings into one *no available path* count, while their requests stay in overall statistics. Useful processed unknown paths remain in the ranking.
 - **Event labels describe endpoint patterns.** A request to `/.env` is an environment-file probe (under **Secret probes**), not evidence that a secret was exposed. Eligible unknown 404 paths remain **Unclassified** rather than being declared attacks.
 - **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution. Countries describe approximate network geolocation, not a person's location.
 - **Client names are self-reported.** The User-Agent family can be spoofed. A browser name does not establish a human visitor; a crawler name does not verify the sender.
-- **Demo data is separate from stored observations.** It is generated in the browser and never written to the event log. API failures are shown as errors, not replaced with simulated activity.
+- **Demo data never enters the event log.** It is generated in the browser; API failures are shown as errors, not replaced with simulated activity.
 
 ## Architecture and safety
 
@@ -81,7 +81,7 @@ Unknown-path processing removes query strings, masks suspected sensitive segment
 
 Missing client headers and historical records without client information show **No data**; unrecognized client families show **Other client**. Information not collected cannot be reconstructed later.
 
-Do not submit real secrets or personal information to the decoys. Ordinary visits to `/`, `/experiment`, `/decoys` and `/api/*` are not written to D1. The application sets no cookies and uses no third-party analytics or trackers; the dashboard optionally stores only `hooyneypot-language` and `hooyneypot-time-mode` in local browser storage (`localStorage`), which never leaves the browser.
+Do not submit real secrets or personal information to the decoys. Ordinary visits to `/`, `/experiment`, `/decoys` and `/api/*` are not written to D1. The application sets no cookies and uses no third-party analytics or trackers; the dashboard optionally stores only `hooyneypot-language` and `hooyneypot-time-mode` in `localStorage`, which never leaves the browser.
 
 If a request accidentally leaves personal data or a secret in a public processed path and needs removal before the seven-day retention window expires, open a brief request via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
 
@@ -103,6 +103,18 @@ If a request accidentally leaves personal data or a secret in a public processed
 - `scripts/` — build script (`build.mjs`)
 - `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install build tooling (esbuild, wrangler, linkedom) |
+| `npm test` | Build the browser bundle and run the `node:test` suite |
+| `npm run db:local` | Apply D1 migrations to a local database |
+| `npm run dev` | Serve `public/` with Pages Functions and local D1 on port 8788 |
+| `npm run deploy` | Build and deploy `public/` to Cloudflare Pages |
+
+An optional `SOURCE_HASH_KEY` (32+ characters) enables daily source aliases; see [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md). Never commit secrets.
 
 ## Authorship and permissions
 
