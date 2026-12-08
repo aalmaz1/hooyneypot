@@ -104,18 +104,6 @@ If a request accidentally leaves personal data or a secret in a public processed
 - `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
 
-## Development
-
-| Command | Purpose |
-| --- | --- |
-| `npm ci` | Install build tooling (esbuild, wrangler, linkedom) |
-| `npm test` | Build the browser bundle and run the `node:test` suite |
-| `npm run db:local` | Apply D1 migrations to a local database |
-| `npm run dev` | Serve `public/` with Pages Functions and local D1 on port 8788 |
-| `npm run deploy` | Build and deploy `public/` to Cloudflare Pages |
-
-An optional `SOURCE_HASH_KEY` (32+ characters) enables daily source aliases; see [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md). Never commit secrets.
-
 ## Authorship and permissions
 
 Created and maintained by **[aalmaz1](https://github.com/aalmaz1)**.
