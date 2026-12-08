@@ -1,5 +1,7 @@
 # Hooyneypot ⬡
 
+[![Hooyneypot — public low-interaction web honeypot observatory](public/og-image.png)](https://hooyneypot.pages.dev/)
+
 **Observing web scanning through a public, low-interaction honeypot.**
 
 **Status:** Active public research pilot (`v1.0`).
@@ -8,9 +10,7 @@
 
 ## Purpose
 
-Hooyneypot is a personal security research project that turns requests to inert web decoys into a public, readable event stream. It observes access to paths commonly checked during web reconnaissance—configuration files, repository metadata, login panels, backups and service endpoints—without exposing a deliberately vulnerable application.
-
-The goal is to make otherwise invisible requests observable and understandable, while collecting less identifying data and keeping the evidence separate from its interpretation.
+Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, login panels, backups, configs and service endpoints) into a public, readable event stream—without exposing a deliberately vulnerable application or storing unnecessary identifying data.
 
 The project helps explore three questions:
 
@@ -60,7 +60,7 @@ Dashboard
     → event stream, charts, signal monitor and monthly history
 ```
 
-Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary dashboard and API visits are not recorded as decoy events. Exact decoys and recognized family prefixes use fixed canonical patterns; recognized backup/configuration filenames at arbitrary depth and eligible unknown paths are processed before storage.
+Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary dashboard and API visits are not recorded as decoy events; the path-handling rules are listed under **Data and privacy**.
 
 **Stack:** Cloudflare Pages · Pages Functions · D1 / SQLite · vanilla JavaScript and CSS · esbuild · `node:test` (`linkedom`).
 
@@ -74,7 +74,7 @@ Recorded diagnostics are public. The application limits what it retains:
 | Source address | Masked to an IPv4 /24 or IPv6 /48 prefix; full IPs are used transiently, not stored |
 | Source alias | Optional keyed HMAC alias derived from the IP and UTC date; changes daily, not a person identifier |
 | Client | Allowlisted User-Agent family only; no raw header, versions or OS/device details retained |
-| Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized backup/configuration filenames and eligible unknown requests |
+| Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized nested filenames (`.env`, backups, configs, `phpinfo`, GCP/Firebase credentials) and eligible unknown requests |
 | Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate unprocessed URL copies |
 
 Unknown-path processing removes query strings, masks suspected sensitive segments and bounds output to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, and heuristics can miss sensitive content. Masked addresses and daily aliases do not guarantee anonymity either.
@@ -108,6 +108,6 @@ If a request accidentally leaves personal data or a secret in a public processed
 
 Created and maintained by **[aalmaz1](https://github.com/aalmaz1)**.
 
-© aalmaz1. All rights reserved.
+© 2026 aalmaz1. All rights reserved.
 
 This repository is publicly visible for reference and transparency. **It is not released under an open-source license.** No license to use, modify, redistribute or deploy this project's code is granted here. Obtain the author's explicit permission for those activities, except where applicable law or GitHub's platform terms already permit them. Third-party dependencies remain subject to their respective licenses.
