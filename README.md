@@ -10,40 +10,39 @@
 
 ## Purpose
 
-Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, login panels, backups, configs and service endpoints) into a public, readable event stream—without exposing a deliberately vulnerable application or storing unnecessary identifying data.
+Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, login panels, backups, configs, service endpoints) into a public, readable event stream—without storing unnecessary identifying data.
 
 The project helps explore three questions:
 
-- **What gets requested?** Which decoy paths and endpoint families appear in the recorded traffic?
-- **How do requests cluster?** Which paths recur together, at what times, and with what reported client and source context?
-- **What can the evidence actually support?** Which patterns are visible, and what remains unknown about origin, automation and intent?
+- **What gets requested?** Which decoy paths and endpoint families appear in the traffic?
+- **How do requests cluster?** Which paths recur together, at what times, with what client and source context?
+- **What can the evidence support?** Which patterns are visible—and what stays unknown about origin, automation and intent?
 
-It is an observation tool—not an intrusion prevention system, an exploit sandbox or a way to identify individual attackers. Discoverability does not guarantee scanner traffic, and a quiet observation window is a valid result.
+It is an observation tool: not an intrusion prevention system or an exploit sandbox. Discoverability does not guarantee scanner traffic—a quiet window is a valid result.
 
 ## What the dashboard shows
 
 | View | Purpose |
 | --- | --- |
-| Event stream | Recorded requests with timestamps, masked sources, approximate countries, endpoint labels, paths, methods and client families |
-| Category filters | Separate secret probes, CMS, login, file, service, API, configuration and unclassified requests |
+| Event stream | Timestamps, masked sources, approximate countries, endpoint labels, paths, methods and client families |
+| Category filters | Secret probes, CMS, login, file, service, API, configuration and unclassified requests |
 | Activity overview | Rolling 24-hour counts, hourly activity and frequently requested targets |
-| Monthly history | Daily recorded-request totals and category breakdowns, with UTC calendar boundaries and recording-limit markers |
+| Monthly history | Daily totals and category breakdowns, UTC calendar boundaries, recording-limit markers |
 | Signal monitor | A schematic of recent fetched events—not a geographic map or a separate traffic sensor |
-| Local / UTC | Consistent time display across the journal, chart tooltips and monitor; browser-local by default |
+| Local / UTC | Display-only time zone; browser-local by default |
 | EN / RU | English and Russian interface with a saved language preference |
-| Demo mode | Explicitly labeled, browser-only simulated data for exploring the interface |
+| Demo mode | Labeled, browser-only simulated data; never written to the event log |
 
-The stream displays the latest **80 events within seven days**. The dashboard polls the live events API every **30 seconds** while visible and outside demo mode; monthly history loads on demand. Language and time-display preferences are saved locally when browser storage is available.
+The stream shows the latest **80 events within seven days**. The dashboard polls `/api/events` every **30 seconds** while visible and outside demo mode; monthly history loads on demand. API failures are shown as errors, never replaced with simulated activity.
 
 ## Reading the evidence
 
-**A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests. The log does not automatically distinguish these sources.
+**A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests; the log does not automatically distinguish these sources.
 
-- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted path placeholders are counted separately, not presented as a single requested URL. Their requests remain in overall statistics; useful processed unknown paths remain in the ranking.
-- **Event labels describe endpoint patterns.** A request to `/.env` is an environment-file probe (under **Secret probes**), not evidence that a secret was exposed. Eligible unknown 404 paths remain **Unclassified** rather than being declared attacks.
-- **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution. Countries describe approximate network geolocation, not a person's location.
-- **Client names are self-reported.** The User-Agent family can be spoofed. A browser name does not establish a human visitor; a crawler name does not verify the sender.
-- **Demo data is separate from stored observations.** It is generated in the browser and never written to the event log. API failures are shown as errors, not replaced with simulated activity.
+- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted `/[redacted]` placeholders never appear as requested URLs: they drop out of the rankings into one *no available path* count, while their requests stay in overall statistics. Useful processed unknown paths remain in the ranking.
+- **Event labels describe endpoint patterns.** A request to `/.env` is an environment-file probe, not evidence that a secret was exposed; eligible unknown 404 paths remain **Unclassified**, not declared attacks.
+- **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution; countries describe approximate network geolocation, not a person's location.
+- **Client names are self-reported.** The User-Agent family can be spoofed: a browser name does not establish a human visitor, a crawler name does not verify the sender.
 
 ## Architecture and safety
 
@@ -60,7 +59,7 @@ Dashboard
     → event stream, charts, signal monitor and monthly history
 ```
 
-Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary dashboard and API visits are not recorded as decoy events; the path-handling rules are listed under **Data and privacy**.
+Decoys provide no command execution, real authentication or deliberately vulnerable application. Ordinary visits to `/`, `/experiment`, `/decoys` and `/api/*` are not recorded as decoy events.
 
 **Stack:** Cloudflare Pages · Pages Functions · D1 / SQLite · vanilla JavaScript and CSS · esbuild · `node:test` (`linkedom`).
 
@@ -77,31 +76,31 @@ Recorded diagnostics are public. The application limits what it retains:
 | Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized nested filenames (`.env`, backups, configs, `phpinfo`, GCP/Firebase credentials) and eligible unknown requests |
 | Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate unprocessed URL copies |
 
-Unknown-path processing removes query strings, masks suspected sensitive segments and bounds output to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, and heuristics can miss sensitive content. Masked addresses and daily aliases do not guarantee anonymity either.
+Unknown-path processing strips query strings and masks suspected sensitive segments, bounded to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, heuristics can miss sensitive content, and masked addresses and daily aliases do not guarantee anonymity either.
 
-Missing client headers and historical records without client information show **No data**; unrecognized client families show **Other client**. Information not collected cannot be reconstructed later.
+Missing client headers and old records without client data show **No data**; unrecognized families show **Other client**. Information not collected cannot be reconstructed later.
 
-Do not submit real secrets or personal information to the decoys. Ordinary visits to `/`, `/experiment`, `/decoys` and `/api/*` are not written to D1. The application sets no cookies and uses no third-party analytics or trackers; the dashboard optionally stores only `hooyneypot-language` and `hooyneypot-time-mode` in local browser storage (`localStorage`), which never leaves the browser.
+Do not submit real secrets or personal information to the decoys. The application sets no cookies and uses no third-party analytics or trackers; the dashboard stores only `hooyneypot-language` and `hooyneypot-time-mode` in `localStorage`, which never leaves the browser.
 
-If a request accidentally leaves personal data or a secret in a public processed path and needs removal before the seven-day retention window expires, open a brief request via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
+If a request accidentally leaves personal data or a secret in a public processed path, request removal via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) within the seven-day retention window with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
 
 ## Operational boundaries
 
 - **Recording limits:** up to **5,000 events per UTC day**, including at most **250 unclassified events**. These are storage budgets, not rate limits or caps on Functions/D1 usage and costs.
-- **Retention:** detailed events older than seven days are excluded from API results. Separate daily counts by category and limit markers cover the current UTC month and eleven preceding months; no source addresses, aliases, paths or clients are retained in these aggregates. Cleanup runs on the next recording attempt, not on a schedule; database backups are separate.
-- **History coverage:** collection begins when history storage is initialized, without reconstructing past months. The first day and current day/month are partial. Days without observations are not presented as proof of zero traffic; limit markers do not detect every possible outage. History always shows stored observations, even while the main dashboard is in demo mode.
+- **Retention:** detailed events older than seven days are excluded from API results. Separate daily counts by category and limit markers cover the current UTC month and eleven preceding months; no source addresses, aliases, paths or clients are retained in these aggregates. Cleanup runs on the next recording attempt, not on a schedule.
+- **History coverage:** collection begins when history storage is initialized; past months are not reconstructed, and the first and current day/month are partial. Days without observations do not prove zero traffic; limit markers do not detect every outage. History always shows stored observations, even in demo mode.
 - **Incomplete visibility:** upstream blocks, storage failures and exhausted budgets can prevent requests from appearing. The dashboard is not a complete network trace.
 - **Time semantics:** stored timestamps and rolling statistics do not change with the display zone. Daily budgets and source aliases use UTC day boundaries.
 
 ## Repository layout
 
-- `functions/` — Cloudflare Pages middleware (`_middleware.js`) and read-only API endpoints (`GET /api/events`, `GET /api/history?month=YYYY-MM`)
-- `lib/` — shared endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client family normalization (`client.js`) and D1 recording helpers (`honeypot.js`)
-- `src/` — browser ES module sources bundled into `public/app.bundle.js` by `esbuild`
-- `public/` — static Cloudflare Pages output (`index.html`, `experiment.html`, `decoys.html`, `404.html`, `style.css`, `og-image.png`, `_headers`, `_routes.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`)
+- `functions/` — Pages middleware (`_middleware.js`) and read-only APIs (`GET /api/events`, `GET /api/history?month=YYYY-MM`)
+- `lib/` — endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client families (`client.js`), D1 recording helpers (`honeypot.js`)
+- `src/` — browser ES module sources, bundled into `public/app.bundle.js` by `esbuild`
+- `public/` — static Pages output: HTML pages, `style.css`, `_headers`, `_routes.json`, social/SEO assets
 - `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0004`)
 - `scripts/` — build script (`build.mjs`)
-- `tests/` — unit and integration tests using `node:test`, `linkedom` and in-memory SQLite checks
+- `tests/` — `node:test` suite with `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
 
 ## Authorship and permissions
