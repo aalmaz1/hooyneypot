@@ -13,6 +13,27 @@ const cases = [
   ['/.env.production', 'env', 'secrets', '/.env'],
   ['/.git/objects/private', 'git', 'secrets', '/.git/config'],
   ['/.aws/credentials', 'aws', 'secrets', '/.aws/…'],
+  ['/.config/gcloud/application_default_credentials.json', 'gcp', 'secrets', '/.config/gcloud/…'],
+  ['/firebase-adminsdk.json', 'gcp', 'secrets', '/firebase-adminsdk.json'],
+  ['/gcp-key.json', 'gcp', 'secrets', '/gcp-key.json'],
+  ['/service-account.json', 'gcp', 'secrets', '/service-account.json'],
+  ['/application_default_credentials.json', 'gcp', 'secrets', '/application_default_credentials.json'],
+  ['/config/app/.env', 'env', 'secrets', '/config/app/.env'],
+  ['/production/.env.local', 'env', 'secrets', '/production/.env.local'],
+  ['/phpinfo.php', 'phpinfo', 'services', '/phpinfo.php'],
+  ['/staging/phpinfo.php', 'phpinfo', 'services', '/staging/phpinfo.php'],
+  ['/php-info.php', 'phpinfo', 'services', '/php-info.php'],
+  ['/_phpinfo.php', 'phpinfo', 'services', '/_phpinfo.php'],
+  ['/old_phpinfo.php', 'phpinfo', 'services', '/old_phpinfo.php'],
+  ['/phpversion.php', 'phpinfo', 'services', '/phpversion.php'],
+  ['/phpinfo.php.bak', 'phpinfo', 'services', '/phpinfo.php.bak'],
+  ['/phpinfo.php~', 'phpinfo', 'services', '/phpinfo.php~'],
+  ['/phpinfo', 'phpinfo', 'services', '/phpinfo'],
+  ['/_profiler/phpinfo', 'phpinfo', 'services', '/_profiler/phpinfo'],
+  ['/uploads/phpinfo.php', 'phpinfo', 'services', '/uploads/phpinfo.php'],
+  ['/admin/phpinfo.php', 'admin', 'login', '/admin'],
+  ['/server-status.php', 'server_status', 'files', '/server-status.php'],
+  ['/server-info.php', 'server_info', 'services', '/server-info.php'],
   ['/.ssh/id_rsa', 'ssh', 'secrets', '/.ssh/…'],
   ['/actuator/env', 'actuator_env', 'services', '/actuator/env'],
   ['/actuator/health', 'actuator_health', 'services', '/actuator/health'],
@@ -37,7 +58,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 });
 
 test('similar strings, encoded segments and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/key.json', '/sa.json', '/keyfile.json', '/credentials.json', '/_environment']) {
     assert.equal(classify(path), null, path);
   }
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
@@ -57,6 +78,11 @@ test('historical labels use only saved patterns; recorded category and counters 
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: null }).event_type, 'unknown');
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/[redacted]' }).classification_basis, 'unavailable');
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/actuator/…' }).event_type, 'actuator');
+  assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/.config/gcloud/application_default_credentials.json' }).event_type, 'gcp');
+  assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/staging/phpinfo.php' }).event_type, 'phpinfo');
+  assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/config/app/.env' }).event_type, 'env');
+  assert.equal(classify('/users/alice@example.com/.env').target, '/users/[email]/.env');
+  assert.equal(classify('/.config/gcloud/alice@example.com').target, '/.config/gcloud/…');
   assert.equal(describeStoredEvent({ target: '/.env' }).classification_basis, 'canonical_target');
 });
 
