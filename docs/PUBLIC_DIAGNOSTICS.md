@@ -37,6 +37,8 @@ Source diagnostics use the same seven-day visibility window, on-next-event clean
 
 Historical records retain their original category (and filter group/budget history). Their name may be refined when the saved hint is sufficient, with a note in the stream. Existing statistics are not rewritten. New recognized-family requests are assigned the known category during collection and use the global budget; only genuinely unclassified records use the unknown sub-budget. No new migration or secret is required for classification updates.
 
+Percent-encoded request paths are normalized with the same bounded three-round decoder before classification and the unknown-candidate check. The normalized value is used only for endpoint matching; it is never stored or published. Published hints still come from `sanitizePublicPath` on the raw path. Without this step, an encoded known probe such as `/%78mlrpc.php` was recorded as an unclassified request and consumed the 250-per-day unknown sub-budget instead of the global 5,000-event budget. Unsafe decodings (encoded separators, controls, malformed escapes, overlong paths or more than 12 segments) are rejected and the raw path is used unchanged. Encoded asset and API misses are also excluded consistently with their plain-text equivalents.
+
 ## Processed unknown paths (no new migration)
 
 `lib/path-sanitizer.js` now processes eligible unknown 404 paths before writing the existing `path_hint` field. Known decoys continue to use fixed canonical patterns. The unknown canonical `target`, category, filters and 250/day sub-budget stay unchanged.

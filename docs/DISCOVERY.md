@@ -21,7 +21,25 @@ Production URL: https://hooyneypot.pages.dev/
 5. In the repository's About settings set the website to `https://hooyneypot.pages.dev/`. Add accurate topics such as `honeypot`, `cloudflare-pages`, `cloudflare-workers`, `d1`, `security-research`, `observability`. These are suggestions, not actions already performed by this workspace.
 6. Publish one genuine technical write-up linking to `/experiment` and the source. Choose communities that permit project showcases, disclose that you own the project and respect posting rules. Do not spam forums, mass-submit to directories, buy backlinks or advertise actual exposed secrets.
 7. Monitor Cloudflare Function/D1 usage and configure available rate limiting before promotion. The application recording budget does not cap request costs. Keep platform protections enabled; they may make some traffic invisible to the application.
-8. Check that preview deployments are not indexed. Cloudflare preview handling and dashboard settings must be verified in the deployed environment. Canonicals point to production but are not access controls or guaranteed deindexing.
+8. Check that preview deployments are not indexed. Cloudflare preview handling and dashboard settings must be verified in the deployed environment. Canonicals point to production but are not access controls or guaranteed deindexing. See also [Preview deployments and shared D1](#preview-deployments-and-shared-d1).
+
+## Preview deployments and shared D1
+
+Cloudflare Pages keeps preview deployments reachable at `<hash>.<project>.pages.dev` after a branch is merged. A read-only `GET /api/events` on a preview URL was observed returning the same event IDs as production, which means preview and production currently share the same D1 binding. Consequences:
+
+- Code from an older preview can write events into the public production log using older classification, budget and masking rules.
+- Preview hostnames add extra publicly reachable names and certificates that can be discovered independently of the production URL.
+- If `SOURCE_HASH_KEY` is set for Preview, those rows also contain daily aliases; if not, they contain masked prefixes only.
+
+Owner actions (verify in the Cloudflare dashboard; this workspace cannot change bindings):
+
+1. In **Workers & Pages → hooyneypot → Settings → Functions → D1 database bindings**, check whether Production and Preview point to the same database. Prefer a separate D1 database for Preview, or remove the D1 binding from Preview entirely so preview requests cannot write. If a separate database is used, apply migrations `0001`–`0004` to it first; otherwise preview writes fail silently and are only logged as `Event storage unavailable`.
+2. If preview deployments are not needed, disable automatic preview deployments for non-production branches, or protect `*.hooyneypot.pages.dev` with Cloudflare Access / a WAF rule so only the owner can reach them.
+3. Confirm preview URLs are not indexed: keep canonical tags on production, check `X-Robots-Tag` on preview responses, and request removal of any indexed preview URLs in Search Console.
+4. Check whether `SOURCE_HASH_KEY` is configured for Preview. Rotating or removing it does not delete already stored aliases; existing rows age out under the normal seven-day retention.
+5. After changing bindings, redeploy and compare `GET /api/events` on a fresh preview URL with production. They should no longer share event IDs. Do not test by sending requests to decoy paths; that would add manual-test events to the log.
+
+These are operational settings, not repository changes. A new custom domain does not fix shared preview storage.
 
 ## Honest launch post (adapt before publishing)
 
