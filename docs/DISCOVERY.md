@@ -33,6 +33,18 @@ Consequences:
 - Preview hostnames add extra publicly reachable names and certificates that can be discovered independently of the production URL.
 - If `SOURCE_HASH_KEY` is set for Preview, those rows also contain daily aliases; if not, they contain masked prefixes only.
 
+### Current choice: Access on preview URLs
+
+Cloudflare Access is enabled for preview deployment URLs (`Settings → General → Preview access`). This keeps unmerged, unreviewed code from being reachable as a live application: a preview runs the branch's Functions against the project's D1 binding, so a flaw in a branch can be exercised by anyone who discovers the hostname. Preview URLs use commit-hash hostnames whose certificates appear in public CT logs, and `X-Robots-Tag: noindex` is not an access control.
+
+The repository is public, so this does **not** hide the source code — anyone can read the branch or PR. What it hides is a running instance wired to live storage. It is a reasonable default, with three caveats:
+
+- Access applies to **every** visitor, including the owner. Opening a preview requires an email login code; this is expected friction, not a broken deployment. Production `hooyneypot.pages.dev` is unaffected and remains public by design.
+- Access does **not** split D1. An authenticated preview still shares the production database; full isolation requires a separate preview database (steps below).
+- The auto-created Access application uses a default-deny model. To turn protection off, remove the whole application; deleting only its `Allow` policy would block all previews, including the owner's.
+
+To reverse it: `Workers & Pages → hooyneypot → Settings → General → Preview access` → disable the policy, or `Zero Trust → Access → Applications` → delete the application for the preview URLs. Do not use the red **Delete** on the Pages General page: that deletes the entire project, its deployments and its bindings.
+
 Owner actions (Cloudflare-side; this workspace cannot create databases or change bindings):
 
 1. Cloudflare supports separate bindings for production and preview, but they must be declared in `wrangler.toml` with `[env.preview]` / `[env.production]` — not in the read-only dashboard table. `d1_databases` is a non-inheritable key, so override it explicitly for both environments when adding environment blocks. Preview configuration applies to **all** preview deployments; Pages does not support per-branch configuration.
@@ -54,7 +66,7 @@ Owner actions (Cloudflare-side; this workspace cannot create databases or change
 
    Keep the existing top-level `[[d1_databases]]` for local development. Never commit a placeholder UUID or `SOURCE_HASH_KEY`; the secret stays an encrypted dashboard variable. Review the whole file before deploying: Cloudflare warns that the Wrangler file becomes the production source of truth.
 3. Deploy the new configuration from a branch enabled for preview deployments (`wrangler pages deploy` on that branch), then redeploy production from `main`. Until then the old shared binding remains active.
-4. If preview deployments are not needed, alternatively disable automatic preview deployments for non-production branches, or protect `*.hooyneypot.pages.dev` with Cloudflare Access / a WAF rule. Removing the D1 binding from preview entirely also works, but preview Functions will log `Event storage unavailable` on every decoy request.
+4. If preview deployments are not needed, disable automatic preview deployments for non-production branches instead of (or in addition to) the Access policy. Removing the D1 binding from Preview entirely also works, but preview Functions will log `Event storage unavailable` on every decoy request.
 5. Confirm preview URLs are not indexed: keep canonical tags on production, check `X-Robots-Tag` on preview responses, and request removal of any indexed preview URLs in Search Console.
 6. Check whether `SOURCE_HASH_KEY` is configured for Preview under **Settings → Environment variables** (it is not shown in the Bindings table). Rotating or removing it does not delete already stored aliases; existing rows age out under the normal seven-day retention.
 7. After changing bindings, redeploy and compare `GET /api/events` on a fresh preview URL with production. They should no longer share event IDs. Do not test by sending requests to decoy paths; that would add manual-test events to the log.

@@ -92,6 +92,19 @@ test('encoded asset and API misses stay outside unknown collection', async () =>
   }
 });
 
+test('encoded separators fall back to the raw path and publish only a redacted hint', async () => {
+  const { queries, db } = captureDb();
+  await onRequest({
+    request: new Request('https://example.test/api%2Fmissing'),
+    env: { DB: db },
+    next: () => new Response('Safe 404', { status: 404 })
+  });
+  const stored = JSON.stringify(queries);
+  assert.ok(stored.includes('/[redacted]'), 'decoded separator must not be published');
+  assert.ok(!stored.includes('api%2Fmissing'), 'raw escape must not be published');
+  assert.equal(queries.length, 7, 'fallback still uses the unknown sub-budget');
+});
+
 test('encoded unknown paths still publish only the processed, masked hint', async () => {
   const { queries, db } = captureDb();
   await onRequest({
