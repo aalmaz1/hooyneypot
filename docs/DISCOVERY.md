@@ -12,6 +12,16 @@ Production URL: https://hooyneypot.pages.dev/
 - A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted with processed paths and heuristic masking with a 250-per-day sub-budget; asset/API misses are excluded.
 - Internal links between the dashboard and documentation. Static documentation/sitemap routes bypass Functions to avoid unnecessary compute.
 
+## Verifying the deployed build
+
+A merged pull request is not proof that the production deployment serves the new code. Check all three:
+
+1. In **Workers & Pages → hooyneypot → Deployments**, confirm the newest Production deployment is built from the expected `main` commit and succeeded.
+2. `GET /api/events` returns `updatedAt` (Unix seconds). If it does not advance, the response may be cached — append a cache-busting query string such as `?cb=1` before concluding the deployment is stale. The app sends `cache-control: no-store`, but intermediary caches can still serve an older response.
+3. After the percent-encoding classification fix, watch `/api/history?month=YYYY-MM` for 7–14 days. Encoded known probes should no longer consume the 250-per-day `unknown` sub-budget, so `unknown_limited` should stop appearing. Historical rows keep their original category and age out under the seven-day retention.
+
+Do not send requests to decoy paths to test the deployment: those requests are recorded as real events and contaminate the measurement.
+
 ## Owner actions after deployment
 
 1. Check `/`, `/experiment`, `/decoys`, `/sitemap.xml` and `/robots.txt` on the production domain. Check that an unknown route returns HTTP 404.
