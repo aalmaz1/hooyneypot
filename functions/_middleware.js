@@ -1,15 +1,19 @@
 import { clientFamily } from '../lib/client.js';
-import { sanitizePublicPath } from '../lib/path-sanitizer.js';
+import { sanitizePublicPath, normalizePathForClassification } from '../lib/path-sanitizer.js';
 import { publicSource } from '../lib/diagnostics.js';
 import { classify, isUnknownCandidate, record } from '../lib/honeypot.js';
 export async function onRequest(context) {
   const { request, env } = context;
   const path = new URL(request.url).pathname;
-  let trap = classify(path);
+  // Percent-encoded paths are decoded for the public hint; classify against the
+  // same normalized value so encoded known probes do not consume the 250/day
+  // unknown sub-budget. The normalized value is never stored or published.
+  const matchablePath = normalizePathForClassification(path) ?? path;
+  let trap = classify(matchablePath);
   let fallback;
   if (!trap) {
     fallback = await context.next();
-    if (!(fallback instanceof Response) || fallback.status !== 404 || !isUnknownCandidate(path)) return fallback;
+    if (!(fallback instanceof Response) || fallback.status !== 404 || !isUnknownCandidate(matchablePath)) return fallback;
     trap = { category: 'unknown', target: '/[unclassified]' };
   }
   // IP is used transiently for masking/HMAC; raw addresses and original unknown paths are never persisted.

@@ -21,7 +21,45 @@ Production URL: https://hooyneypot.pages.dev/
 5. In the repository's About settings set the website to `https://hooyneypot.pages.dev/`. Add accurate topics such as `honeypot`, `cloudflare-pages`, `cloudflare-workers`, `d1`, `security-research`, `observability`. These are suggestions, not actions already performed by this workspace.
 6. Publish one genuine technical write-up linking to `/experiment` and the source. Choose communities that permit project showcases, disclose that you own the project and respect posting rules. Do not spam forums, mass-submit to directories, buy backlinks or advertise actual exposed secrets.
 7. Monitor Cloudflare Function/D1 usage and configure available rate limiting before promotion. The application recording budget does not cap request costs. Keep platform protections enabled; they may make some traffic invisible to the application.
-8. Check that preview deployments are not indexed. Cloudflare preview handling and dashboard settings must be verified in the deployed environment. Canonicals point to production but are not access controls or guaranteed deindexing.
+8. Check that preview deployments are not indexed. Cloudflare preview handling and dashboard settings must be verified in the deployed environment. Canonicals point to production but are not access controls or guaranteed deindexing. See also [Preview deployments and shared D1](#preview-deployments-and-shared-d1).
+
+## Preview deployments and shared D1
+
+Cloudflare Pages keeps preview deployments reachable at `<hash>.<project>.pages.dev` after a branch is merged. A read-only `GET /api/events` on a preview URL was observed returning the same event IDs as production. The dashboard's **Settings → Bindings** table shows exactly one row (`D1 database` / `DB` / `hooyneypot`) with **Add** disabled. That is expected: this project ships a `wrangler.toml`, and Cloudflare treats the Wrangler file as the source of truth, so those fields are read-only in the dashboard [Cloudflare docs](https://developers.cloudflare.com/pages/functions/wrangler-configuration/). With one top-level `[[d1_databases]]` and no `[env.preview]` override, production and preview share the same D1 database.
+
+Consequences:
+
+- Code from an older preview can write events into the public production log using older classification, budget and masking rules.
+- Preview hostnames add extra publicly reachable names and certificates that can be discovered independently of the production URL.
+- If `SOURCE_HASH_KEY` is set for Preview, those rows also contain daily aliases; if not, they contain masked prefixes only.
+
+Owner actions (Cloudflare-side; this workspace cannot create databases or change bindings):
+
+1. Cloudflare supports separate bindings for production and preview, but they must be declared in `wrangler.toml` with `[env.preview]` / `[env.production]` — not in the read-only dashboard table. `d1_databases` is a non-inheritable key, so override it explicitly for both environments when adding environment blocks. Preview configuration applies to **all** preview deployments; Pages does not support per-branch configuration.
+2. Create a second D1 database (for example `hooyneypot-preview`), apply migrations `0001`–`0004` to it, then add to `wrangler.toml`:
+
+   ```toml
+   [[env.production.d1_databases]]
+   binding = "DB"
+   database_name = "hooyneypot"
+   database_id = "<PRODUCTION_DATABASE_ID>"
+   migrations_dir = "migrations"
+
+   [[env.preview.d1_databases]]
+   binding = "DB"
+   database_name = "hooyneypot-preview"
+   database_id = "<PREVIEW_DATABASE_ID>"
+   migrations_dir = "migrations"
+   ```
+
+   Keep the existing top-level `[[d1_databases]]` for local development. Never commit a placeholder UUID or `SOURCE_HASH_KEY`; the secret stays an encrypted dashboard variable. Review the whole file before deploying: Cloudflare warns that the Wrangler file becomes the production source of truth.
+3. Deploy the new configuration from a branch enabled for preview deployments (`wrangler pages deploy` on that branch), then redeploy production from `main`. Until then the old shared binding remains active.
+4. If preview deployments are not needed, alternatively disable automatic preview deployments for non-production branches, or protect `*.hooyneypot.pages.dev` with Cloudflare Access / a WAF rule. Removing the D1 binding from preview entirely also works, but preview Functions will log `Event storage unavailable` on every decoy request.
+5. Confirm preview URLs are not indexed: keep canonical tags on production, check `X-Robots-Tag` on preview responses, and request removal of any indexed preview URLs in Search Console.
+6. Check whether `SOURCE_HASH_KEY` is configured for Preview under **Settings → Environment variables** (it is not shown in the Bindings table). Rotating or removing it does not delete already stored aliases; existing rows age out under the normal seven-day retention.
+7. After changing bindings, redeploy and compare `GET /api/events` on a fresh preview URL with production. They should no longer share event IDs. Do not test by sending requests to decoy paths; that would add manual-test events to the log.
+
+These are operational settings plus one Wrangler configuration change. A new custom domain does not fix shared preview storage.
 
 ## Honest launch post (adapt before publishing)
 
