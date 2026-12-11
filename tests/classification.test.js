@@ -57,7 +57,9 @@ test('specific rules precede generic families and expose only canonical vocabula
   }
 });
 
-test('similar strings, encoded segments and generic directories do not imply a known probe', () => {
+// classify() intentionally stays raw-path only; percent-encoded paths are
+// normalized by the middleware before classification (see encoded-paths.test.js).
+test('similar strings and generic directories do not imply a known probe', () => {
   for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/key.json', '/sa.json', '/keyfile.json', '/credentials.json', '/_environment']) {
     assert.equal(classify(path), null, path);
   }
