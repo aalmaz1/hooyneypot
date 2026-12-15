@@ -16,6 +16,18 @@ test('local formatting uses the browser zone, including dates crossing midnight'
   assert.equal(createClock({ mode: 'utc' }).zone, 'UTC');
 });
 
+test('calendar date follows the selected display zone and locale', () => {
+  const local = createClock({ localZone: 'Asia/Seoul', locale: 'en-GB' });
+  assert.equal(local.time(timestamp), '03:04:05');
+  assert.equal(local.day(timestamp), '02 Jan 2026');
+  const utc = createClock({ mode: 'utc', locale: 'en-GB' });
+  assert.equal(utc.time(timestamp), '18:04:05');
+  assert.equal(utc.day(timestamp), '01 Jan 2026');
+  const russian = createClock({ localZone: 'Asia/Seoul', locale: 'ru-RU' });
+  assert.match(russian.day(timestamp), /02/);
+  assert.match(russian.day(timestamp), /2026/);
+});
+
 test('DST repeated hours have full-date tooltips with different UTC offsets', () => {
   const local = createClock({ localZone: 'America/New_York' });
   const first = Date.parse('2026-11-01T05:30:00Z') / 1000;
@@ -51,9 +63,11 @@ test('display mode persists across reloads, updates radar/tooltips, and preserve
   first.click('[data-time-mode="utc"]');
   assert.equal(saved.get('hooyneypot-time-mode'), 'utc');
   assert.equal(first.document.querySelector('#event-time-heading').textContent, 'TIME · UTC');
-  assert.equal(first.document.querySelector('#events td').textContent, '18:04:05');
+  assert.equal(first.document.querySelector('#events td > span').textContent, '18:04:05');
+  assert.equal(first.document.querySelector('#events td .event-date').textContent, '01 Jan 2026');
   assert.equal(first.document.querySelector('#radar-latest').textContent, '18:04:05 UTC');
   assert.match(first.document.querySelector('#events td').title, /2026/);
+  assert.equal(first.document.querySelectorAll('#events tr:first-child td').length, 7, 'date is a second line, not a new column');
   assert.match(first.document.querySelector('.bar').title, /UTC/);
   assert.equal(requests, 1, 'format switches must not fetch again');
   first.click('#demo'); first.click('[data-filter="secrets"]'); first.click('[data-time-mode="local"]');
@@ -61,8 +75,12 @@ test('display mode persists across reloads, updates radar/tooltips, and preserve
   assert.equal(first.document.querySelector('[data-filter="secrets"]').classList.contains('selected'), true);
   first.click('[data-language="ru"]');
   assert.match(first.document.querySelector('#event-time-heading').textContent, /ВРЕМЯ/);
+  assert.match(first.document.querySelector('#events td .event-date').textContent, /2026/);
   first.click('[data-time-mode="utc"]');
   const second = await load();
   assert.equal(second.document.querySelector('[data-time-mode="utc"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(second.document.querySelector('#events td').textContent, '18:04:05');
+  assert.equal(second.document.querySelector('#events td > span').textContent, '18:04:05');
+  // Language was saved as RU before reload, so the date follows ru-RU formatting.
+  assert.match(second.document.querySelector('#events td .event-date').textContent, /01.*2026/);
+  assert.match(second.document.querySelector('#events td .event-date').textContent, /янв/);
 });

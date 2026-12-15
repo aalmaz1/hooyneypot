@@ -898,6 +898,14 @@ nav a.active:hover {
   color: var(--muted);
   margin-top: 4px;
 }
+/* Keep the time column narrow: the calendar date sits on a second line. */
+td:first-child > span { display: block; }
+.event-date {
+  display: block;
+  font: 9px ui-monospace,monospace;
+  color: var(--muted);
+  margin-top: 4px;
+}
 td:nth-child(4) { font-family: inherit; }
 td:nth-child(5),td:nth-child(6) { font: 10px ui-monospace,monospace; }
 .event-basis {

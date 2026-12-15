@@ -24,7 +24,7 @@ It is an observation tool: not an intrusion prevention system or an exploit sand
 
 | View | Purpose |
 | --- | --- |
-| Event stream | Timestamps, masked sources, approximate countries, endpoint labels, paths, methods and client families |
+| Event stream | Time and calendar date in the selected display zone, masked sources, approximate countries, endpoint labels, paths, methods and client families |
 | Category filters | Secret probes, CMS, login, file, service, API, configuration and unclassified requests |
 | Activity overview | Rolling 24-hour counts, hourly activity and frequently requested targets |
 | Monthly history | Daily totals and category breakdowns, UTC calendar boundaries, recording-limit markers |

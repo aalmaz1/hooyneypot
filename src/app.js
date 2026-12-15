@@ -48,7 +48,9 @@ function render() {
   $('event-count').textContent = events.length;
   $('events').replaceChildren(...events.map(e => {
     const row = document.createElement('tr');
-    const time = element('td', displayClock.time(e.created_at)); time.title = displayClock.full(e.created_at);
+    const time = element('td', '');
+    time.title = displayClock.full(e.created_at);
+    time.append(element('span', displayClock.time(e.created_at)), element('small', displayClock.day(e.created_at), 'event-date'));
     let country = t('Unknown'); try { if (e.country !== 'XX') country = regions.of(e.country); } catch { /* Unknown code */ }
     const label = element('td', ''); label.title = t('Endpoint pattern match, not a confirmed attack.'); label.append(element('span', t(EVENT_LABELS[e.event_type] || CATEGORY_LABELS[e.category] || 'Request'), `tag ${e.category}`));
     if (e.category === 'unknown' && e.event_type && e.event_type !== 'unknown') label.append(element('small', t('Identified from saved pattern'), 'event-basis'));
