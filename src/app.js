@@ -68,8 +68,16 @@ function render() {
   if (!events.length) { const row = document.createElement('tr'); const cell = element('td', filter === 'all' ? t('No events yet. Waiting for the first requests to decoys.') : t('No events in this category yet.'), 'empty'); cell.colSpan = 7; row.append(cell); $('events').append(row); }
   $('status').textContent = demo ? t('Demo · simulated events') : t('Monitoring active');
   $('updated').textContent = t('Updated') + ' ' + displayClock.labeled(data.updatedAt);
-  $('notice').hidden = !demo && !data.limited;
-  $('notice').textContent = demo ? t('DEMO: All figures and events are simulated. They are not saved to the log.') : t('Daily recording limit reached. The log is incomplete; new events are temporarily not being saved.');
+  const globalLimited = Boolean(data.limited);
+  const unknownLimited = Boolean(data.unknownLimited);
+  $('notice').hidden = !demo && !globalLimited && !unknownLimited;
+  $('notice').textContent = demo
+    ? t('DEMO: All figures and events are simulated. They are not saved to the log.')
+    : globalLimited && unknownLimited
+      ? t('Daily global and unclassified-event recording limits reached. The event log is incomplete.')
+      : globalLimited
+        ? t('Daily recording limit reached. The log is incomplete; new events are temporarily not being saved.')
+        : t('Unclassified-event recording limit reached. Further unclassified events may not be recorded until the next UTC day; other categories may still be recorded.');
   if (disconnected && !demo) showError();
 }
 async function refresh() {
