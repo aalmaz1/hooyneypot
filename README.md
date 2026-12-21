@@ -86,7 +86,7 @@ If a request accidentally leaves personal data or a secret in a public processed
 
 ## Operational boundaries
 
-- **Recording limits:** up to **5,000 events per UTC day**, including at most **250 unclassified events**. These are storage budgets, not rate limits or caps on Functions/D1 usage and costs.
+- **Recording limits:** up to **5,000 events per UTC day**, including at most **250 unclassified events**. The dashboard reports the global and unclassified-event limits separately. These are storage budgets, not rate limits or caps on Functions/D1 usage and costs.
 - **Retention:** detailed events older than seven days are excluded from API results. Separate daily counts by category and limit markers cover the current UTC month and eleven preceding months; no source addresses, aliases, paths or clients are retained in these aggregates. Cleanup runs on the next recording attempt, not on a schedule.
 - **History coverage:** collection begins when history storage is initialized; past months are not reconstructed, and the first and current day/month are partial. Days without observations do not prove zero traffic; limit markers do not detect every outage. History always shows stored observations, even in demo mode.
 - **Incomplete visibility:** upstream blocks, storage failures and exhausted budgets can prevent requests from appearing. The dashboard is not a complete network trace.

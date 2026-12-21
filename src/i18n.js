@@ -149,6 +149,8 @@ export const messages = {
   "Monitoring active": "Наблюдение активно",
   "DEMO: All figures and events are simulated. They are not saved to the log.": "ДЕМО: все цифры и события вымышлены. Они не сохраняются в журнал.",
   "Daily recording limit reached. The log is incomplete; new events are temporarily not being saved.": "Достигнут суточный лимит записей. Журнал неполный; новые события временно не сохраняются.",
+  "Unclassified-event recording limit reached. Further unclassified events may not be recorded until the next UTC day; other categories may still be recorded.": "Достигнут лимит записи неизвестных событий. До следующих суток UTC новые неизвестные события могут не записываться; остальные категории могут продолжать записываться.",
+  "Daily global and unclassified-event recording limits reached. The event log is incomplete.": "Достигнуты общий суточный лимит и лимит неизвестных событий. Журнал неполный.",
   "Event log disconnected": "Нет соединения с журналом",
   "Unable to load events. Check the D1 binding or try again later. You can explore the interface in demo mode.": "Не удалось получить события. Проверьте подключение D1 или попробуйте позже. Можно посмотреть интерфейс в деморежиме.",
   "Real events": "Реальные события",

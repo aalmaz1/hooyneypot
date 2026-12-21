@@ -40,7 +40,11 @@ const cases = [
   ['/actuator/other', 'actuator', 'services', '/actuator/…'],
   ['/jenkins/login', 'jenkins', 'services', '/jenkins/login'],
   ['/swagger.json', 'api_spec', 'api', '/swagger.json'],
+  ['/v2/api-docs', 'api_spec', 'api', '/v2/api-docs'],
+  ['/v3/api-docs', 'api_spec', 'api', '/v3/api-docs'],
+  ['/swagger/v1/swagger.json', 'api_spec', 'api', '/swagger/v1/swagger.json'],
   ['/swagger-ui/index.html', 'swagger', 'api', '/swagger-ui/index.html'],
+  ['/swagger-ui/swagger-config', 'swagger', 'api', '/swagger-ui/swagger-config'],
   ['/owa/auth/private', 'exchange', 'services', '/owa/…'],
   ['/autodiscover/autodiscover.xml', 'exchange', 'services', '/autodiscover/…'],
   ['/ecp/private', 'exchange', 'services', '/ecp/…'],
@@ -60,7 +64,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 // classify() intentionally stays raw-path only; percent-encoded paths are
 // normalized by the middleware before classification (see encoded-paths.test.js).
 test('similar strings and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/key.json', '/sa.json', '/keyfile.json', '/credentials.json', '/_environment']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/key.json', '/sa.json', '/keyfile.json', '/credentials.json', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json']) {
     assert.equal(classify(path), null, path);
   }
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
@@ -103,6 +107,18 @@ test('new PHPUnit requests are classified before unknown handling and use the kn
   assert.equal(queries.length, 6);
   assert.ok(JSON.stringify(queries).includes('/vendor/phpunit/…'));
   assert.ok(!JSON.stringify(queries).includes('SECRET'));
+});
+
+test('new Swagger discovery routes are classified at collection time, not charged as unknown', async () => {
+  let queries;
+  const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
+  const response = await middleware({ request: new Request('https://example.test/v3/api-docs'), env: { DB: db }, next() { assert.fail('known API probe must not fall through'); } });
+  assert.equal(response.status, 404);
+  const insert = queries.find(query => query.sql.startsWith('INSERT INTO events'));
+  assert.ok(insert);
+  assert.equal(insert.args[1], 'api');
+  assert.equal(insert.args[2], '/v3/api-docs');
+  assert.equal(insert.args[7], '/v3/api-docs');
 });
 
 test('public API supplies precise event types while preserving historical category/statistics', async () => {
