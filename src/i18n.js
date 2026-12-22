@@ -60,6 +60,8 @@ export const messages = {
   "Jenkins discovery": "Поиск Jenkins",
   "API specification discovery": "Поиск спецификации API",
   "Swagger UI discovery": "Поиск Swagger UI",
+  "OpenID Connect discovery": "Поиск конфигурации OpenID Connect",
+  "Dependency manifest probe": "Запрос манифеста зависимостей",
   "PHPUnit probe": "Поиск PHPUnit",
   "PHP info probe": "Поиск phpinfo",
   "AWS configuration probe": "Поиск конфигурации AWS",
