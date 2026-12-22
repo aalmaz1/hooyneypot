@@ -38,7 +38,7 @@ test('expanded decoys have fixed categories and never retain arbitrary suffixes'
     if (nested) assert.ok(!nested.target.includes('private-token'));
 
   }
-  assert.equal(Object.keys(EXACT_DECOYS).length + 8, 43);
+  assert.equal(Object.keys(EXACT_DECOYS).length + 8, 53);
 });
 
 test('unknown collection excludes site content, API routes and asset misses', () => {
