@@ -8,6 +8,13 @@ export function renderRadar(document, { data, demo, disconnected, t, locale, clo
   const stateText = { offline: 'Log disconnected', demo: 'SIMULATED SIGNALS', ready: 'SYNCED · 30s POLLING', waiting: 'Waiting for data' }[state];
   document.getElementById('radar-state').textContent = t(stateText);
   document.getElementById('radar-total').textContent = data ? Number(data.stats?.total || 0).toLocaleString(locale) : '—';
+  const lifetimeTotal = Number(data?.lifetimeTotal);
+  document.getElementById('radar-lifetime-total').textContent = Number.isFinite(lifetimeTotal) ? lifetimeTotal.toLocaleString(locale) : '—';
+  const lifetimeStartedAt = Number(data?.lifetimeStartedAt);
+  const lifetimeNote = document.getElementById('radar-lifetime-note');
+  lifetimeNote.textContent = lifetimeStartedAt > 0
+    ? `${t('Since history began')} · ${new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: 'short', day: '2-digit' }).format(new Date(lifetimeStartedAt * 1000))} UTC`
+    : '';
   const events = data?.events || [];
   const latest = events.reduce((max, e) => Math.max(max, Number(e.created_at) || 0), 0);
   document.getElementById('radar-latest').textContent = latest ? clock.labeled(latest) : '—';

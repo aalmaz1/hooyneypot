@@ -35,6 +35,8 @@ export const messages = {
   "Display time zone": "Часовой пояс отображения",
   "SIGNAL MONITOR": "МОНИТОР АКТИВНОСТИ",
   "Recorded · 24h": "Записано · 24 ч",
+  "Recorded · all time": "Записано · всего",
+  "Since history began": "С начала истории",
   "Latest event": "Последнее событие",
   "Log disconnected": "Журнал недоступен",
   "SIMULATED SIGNALS": "ДЕМОСОБЫТИЯ",

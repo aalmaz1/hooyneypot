@@ -7,7 +7,7 @@ import { parseHTML } from 'linkedom';
 
 test('ranking separates missing paths without losing events or processed unknown paths', async () => {
   let queries;
-  const db = { prepare(sql) { return { bind(...args) { return {sql,args}; } }; }, async batch(items) { queries=items; return [{results:[]},{results:[{}]},{results:[]},{results:[]},{results:[]},{results:[{count:240}]}]; } };
+  const db = { prepare(sql) { return { bind(...args) { return {sql,args}; } }; }, async batch(items) { queries=items; return [{results:[]},{results:[{}]},{results:[]},{results:[]},{results:[]},{results:[{count:240}]},{results:[{total:321,started_at:1796428800}]}]; } };
   const response = await onRequest({request:new Request('https://example.test/api/events'),env:{DB:db}});
   assert.equal(response.status,200);
   assert.equal((await response.json()).unavailablePathCount,240);

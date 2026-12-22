@@ -145,11 +145,13 @@ test('selected observed paths are categorized at collection time, not charged as
 
 test('public API supplies precise event types while preserving historical category/statistics', async () => {
   const event = { category: 'unknown', target: '/[unclassified]', path_hint: '/vendor/phpunit/…' };
-  const db = { prepare() { return { bind() { return {}; } }; }, async batch() { return [{ results: [event] }, { results: [{ total: 1, secrets: 0 }] }, { results: [] }, { results: [] }, { results: [] }]; } };
+  const db = { prepare() { return { bind() { return {}; } }; }, async batch() { return [{ results: [event] }, { results: [{ total: 1, secrets: 0 }] }, { results: [] }, { results: [] }, { results: [] }, { results: [{ count: 0 }] }, { results: [{ total: 42, started_at: 1796428800 }] }]; } };
   const response = await api({ request: new Request('https://example.test/api/events'), env: { DB: db } });
   const data = await response.json();
   assert.equal(data.events[0].event_type, 'phpunit');
   assert.equal(data.events[0].category, 'unknown');
   assert.equal(data.stats.total, 1);
   assert.equal(data.stats.secrets, 0);
+  assert.equal(data.lifetimeTotal, 42);
+  assert.equal(data.lifetimeStartedAt, 1796428800);
 });

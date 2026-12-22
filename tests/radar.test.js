@@ -13,7 +13,7 @@ function setup() {
   return { document, state, render: () => renderRadar(document, state) };
 }
 function sample(total = 32, latest = 1796400000) {
-  return { stats: { total }, events: Array.from({ length: 16 }, (_, i) => ({ id: i + 1, created_at: latest - i * 60 })), updatedAt: latest };
+  return { stats: { total }, lifetimeTotal: 1284, lifetimeStartedAt: Date.parse('2026-12-05T00:00:00Z') / 1000, events: Array.from({ length: 16 }, (_, i) => ({ id: i + 1, created_at: latest - i * 60 })), updatedAt: latest };
 }
 
 test('monitor has no fabricated activity before data or when an empty response arrives', () => {
@@ -22,6 +22,8 @@ test('monitor has no fabricated activity before data or when an empty response a
   assert.equal(document.querySelector('#activity-radar').dataset.state, 'waiting');
   assert.equal(document.querySelectorAll('.radar-blip').length, 0);
   assert.equal(document.querySelector('#radar-total').textContent, '—');
+  assert.equal(document.querySelector('#radar-lifetime-total').textContent, '—');
+  assert.equal(document.querySelector('#radar-lifetime-note').textContent, '');
   state.data = { stats: { total: 0 }, events: [], updatedAt: 1796400000 };
   render();
   assert.equal(document.querySelector('#radar-total').textContent, '0');
@@ -33,6 +35,8 @@ test('API data updates the counter, latest timestamp and at most twelve determin
   const { document, state, render } = setup();
   state.data = sample(); render();
   assert.equal(document.querySelector('#radar-total').textContent, '32');
+  assert.equal(document.querySelector('#radar-lifetime-total').textContent, '1,284');
+  assert.match(document.querySelector('#radar-lifetime-note').textContent, /05 Dec 2026 UTC/);
   assert.equal(document.querySelectorAll('.radar-blip').length, 12);
   const positions = [...document.querySelectorAll('.radar-blip')].map(dot => dot.getAttribute('style'));
   render();
@@ -55,4 +59,6 @@ test('offline status retains stale data, demo is explicit, and labels switch lan
   state.t = text => translate(text, 'ru'); state.locale = 'ru-RU'; render();
   assert.equal(document.querySelector('#radar-state').textContent, 'ДЕМОСОБЫТИЯ');
   assert.match(document.querySelector('#radar-caption').textContent, /вымышленные/);
+  assert.match(document.querySelector('#radar-lifetime-note').textContent, /С начала истории/);
+  assert.match(document.querySelector('#radar-lifetime-note').textContent, /05 дек/);
 });

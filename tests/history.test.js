@@ -18,7 +18,7 @@ test('history window crosses year boundaries and validates input before querying
 });
 
 test('SQLite triggers count actual inserts, preserve totals after retention and record both caps', async () => {
-  const schema = (await Promise.all(['0001_events.sql','0002_public_diagnostics.sql','0003_client_family.sql','0004_monthly_history.sql'].map(name => readFile(new URL('../migrations/' + name, import.meta.url), 'utf8')))).join('\n');
+  const schema = (await Promise.all(['0001_events.sql','0002_public_diagnostics.sql','0003_client_family.sql','0004_monthly_history.sql','0005_lifetime_total.sql'].map(name => readFile(new URL('../migrations/' + name, import.meta.url), 'utf8')))).join('\n');
   const now = Math.floor(Date.now()/1000);
   async function capture(category, timestamp = now) {
     let queries;
@@ -41,10 +41,13 @@ for _ in range(4752): run(x['known'])
 assert c.execute('SELECT count(*) FROM events').fetchone()[0]==5000
 assert c.execute('SELECT SUM(count) FROM daily_categories').fetchone()[0]==5000
 assert c.execute('SELECT global_limited FROM daily_history').fetchone()[0]==1
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==5000
 c.execute('DELETE FROM events'); c.commit()
 assert c.execute('SELECT SUM(count) FROM daily_categories').fetchone()[0]==5000
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==5000
 run(x['cleanup'])
 assert c.execute('SELECT SUM(count) FROM daily_categories').fetchone()[0]==1
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==5001
 assert c.execute('SELECT count(*) FROM daily_history').fetchone()[0]==1
 `], { input: JSON.stringify({ schema, known, unknown, cleanup }), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
@@ -122,5 +125,31 @@ assert c.execute('SELECT COUNT(*) FROM daily_categories').fetchone()[0]==0
 assert c.execute('SELECT COUNT(*) FROM daily_history').fetchone()[0]==0
 assert c.execute('SELECT COUNT(*) FROM events').fetchone()[0]==1
 `], { input: JSON.stringify({base,migration}), encoding:'utf8' });
+  assert.equal(result.status,0,result.stderr);
+});
+
+test('lifetime counter seeds from available history and survives detailed-event deletion', async () => {
+  const base = (await Promise.all(['0001_events.sql','0002_public_diagnostics.sql','0003_client_family.sql'].map(name => readFile(new URL('../migrations/' + name, import.meta.url),'utf8')))).join('\n');
+  const history = await readFile(new URL('../migrations/0004_monthly_history.sql', import.meta.url),'utf8');
+  const lifetime = await readFile(new URL('../migrations/0005_lifetime_total.sql', import.meta.url),'utf8');
+  const result = spawnSync('python3', ['-c', `
+import json,sqlite3,sys
+x=json.load(sys.stdin); c=sqlite3.connect(':memory:'); c.executescript(x['base'])
+def insert(ts):
+ c.execute("INSERT INTO events(created_at,category,target,method,country) VALUES (?,'unknown','/[unclassified]','GET','XX')",(ts,)); c.commit()
+insert(1796400000) # pre-history event: not part of the documented history window
+c.executescript(x['history'])
+assert c.execute('SELECT COUNT(*) FROM daily_categories').fetchone()[0]==0
+insert(1796400060); insert(1796400120)
+assert c.execute('SELECT SUM(count) FROM daily_categories').fetchone()[0]==2
+started=c.execute('SELECT started_at FROM history_meta WHERE id=1').fetchone()[0]
+c.executescript(x['lifetime'])
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==2
+insert(1796400180)
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==3
+assert c.execute('SELECT started_at FROM history_meta WHERE id=1').fetchone()[0]==started
+c.execute('DELETE FROM events'); c.commit()
+assert c.execute('SELECT total FROM lifetime_total WHERE id=1').fetchone()[0]==3
+`], { input: JSON.stringify({base,history,lifetime}), encoding:'utf8' });
   assert.equal(result.status,0,result.stderr);
 });

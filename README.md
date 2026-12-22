@@ -28,7 +28,7 @@ It is an observation tool: not an intrusion prevention system or an exploit sand
 | Category filters | Secret probes, CMS, login, file, service, API, configuration and unclassified requests |
 | Activity overview | Rolling 24-hour counts, hourly activity and frequently requested targets |
 | Monthly history | Daily totals and category breakdowns, UTC calendar boundaries, recording-limit markers |
-| Signal monitor | A schematic of recent fetched events—not a geographic map or a separate traffic sensor |
+| Signal monitor | Recent fetched events, a 24-hour count and a cumulative count of recorded event rows since history began (not unique sources)—not a geographic map or a separate traffic sensor |
 | Local / UTC | Display-only time zone; browser-local by default |
 | EN / RU | English and Russian interface with a saved language preference |
 | Demo mode | Labeled, browser-only simulated data; never written to the event log |
@@ -88,7 +88,7 @@ If a request accidentally leaves personal data or a secret in a public processed
 
 - **Recording limits:** up to **5,000 events per UTC day**, including at most **250 unclassified events**. The dashboard reports the global and unclassified-event limits separately. These are storage budgets, not rate limits or caps on Functions/D1 usage and costs.
 - **Retention:** detailed events older than seven days are excluded from API results. Separate daily counts by category and limit markers cover the current UTC month and eleven preceding months; no source addresses, aliases, paths or clients are retained in these aggregates. Cleanup runs on the next recording attempt, not on a schedule.
-- **History coverage:** collection begins when history storage is initialized; past months are not reconstructed, and the first and current day/month are partial. Days without observations do not prove zero traffic; limit markers do not detect every outage. History always shows stored observations, even in demo mode.
+- **History coverage:** collection begins when history storage is initialized; past months are not reconstructed, and the first and current day/month are partial. The cumulative total starts at this history-collection point, not before it. Days without observations do not prove zero traffic; limit markers do not detect every outage. History always shows stored observations, even in demo mode.
 - **Incomplete visibility:** upstream blocks, storage failures and exhausted budgets can prevent requests from appearing. The dashboard is not a complete network trace.
 - **Time semantics:** stored timestamps and rolling statistics do not change with the display zone. Daily budgets and source aliases use UTC day boundaries.
 
@@ -98,7 +98,7 @@ If a request accidentally leaves personal data or a secret in a public processed
 - `lib/` — endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client families (`client.js`), D1 recording helpers (`honeypot.js`)
 - `src/` — browser ES module sources, bundled into `public/app.bundle.js` by `esbuild`
 - `public/` — static Pages output: HTML pages, `style.css`, `_headers`, `_routes.json`, social/SEO assets
-- `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0004`)
+- `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0005`)
 - `scripts/` — build script (`build.mjs`)
 - `tests/` — `node:test` suite with `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)

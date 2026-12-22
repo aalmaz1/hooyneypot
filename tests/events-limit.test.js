@@ -9,7 +9,8 @@ const today = new Date().toISOString().slice(0, 10);
 function emptyResults(budgetRows = []) {
   return [
     { results: [] }, { results: [{ total: 0, countries: 0, secrets: 0 }] },
-    { results: [] }, { results: [] }, { results: budgetRows }, { results: [{ count: 0 }] }
+    { results: [] }, { results: [] }, { results: budgetRows }, { results: [{ count: 0 }] },
+    { results: [{ total: 1234, started_at: 1796428800 }] }
   ];
 }
 function fakeDb(budgetRows) {
@@ -31,8 +32,16 @@ for (const [name, rows, globalLimited, unknownLimited] of [
     assert.equal(response.status, 200);
     assert.equal(data.limited, globalLimited);
     assert.equal(data.unknownLimited, unknownLimited);
+    assert.equal(data.lifetimeTotal, 1234);
+    assert.equal(data.lifetimeStartedAt, 1796428800);
   });
 }
+
+test('events API fails closed instead of fabricating a lifetime zero before migration', async () => {
+  const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch() { return emptyResults().slice(0, 6); } };
+  const response = await onRequest({ request: new Request('https://example.test/api/events'), env: { DB: db } });
+  assert.equal(response.status, 503);
+});
 
 test('dashboard shows the unknown-only limit notice in English and Russian', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
