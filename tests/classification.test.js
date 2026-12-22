@@ -40,6 +40,19 @@ const cases = [
   ['/actuator/other', 'actuator', 'services', '/actuator/…'],
   ['/jenkins/login', 'jenkins', 'services', '/jenkins/login'],
   ['/swagger.json', 'api_spec', 'api', '/swagger.json'],
+  ['/api-docs.json', 'api_spec', 'api', '/api-docs.json'],
+  ['/swagger-config.json', 'swagger', 'api', '/swagger-config.json'],
+  ['/.well-known/openid-configuration', 'oidc', 'api', '/.well-known/openid-configuration'],
+  ['/config/database.php', 'config', 'config', '/config/database.php'],
+  ['/config/parameters.yml', 'config', 'config', '/config/parameters.yml'],
+  ['/app/config/parameters.yml', 'config', 'config', '/app/config/parameters.yml'],
+  ['/package.json', 'manifest', 'files', '/package.json'],
+  ['/composer.json', 'manifest', 'files', '/composer.json'],
+  ['/env.json', 'config', 'config', '/env.json'],
+  ['/runtime-config.json', 'config', 'config', '/runtime-config.json'],
+  ['/firebase-config.json', 'config', 'config', '/firebase-config.json'],
+  ['/manifest.json', 'web_manifest', 'files', '/manifest.json'],
+  ['/.vite/manifest.json', 'vite_manifest', 'files', '/.vite/manifest.json'],
   ['/v2/api-docs', 'api_spec', 'api', '/v2/api-docs'],
   ['/v3/api-docs', 'api_spec', 'api', '/v3/api-docs'],
   ['/swagger/v1/swagger.json', 'api_spec', 'api', '/swagger/v1/swagger.json'],
@@ -64,7 +77,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 // classify() intentionally stays raw-path only; percent-encoded paths are
 // normalized by the middleware before classification (see encoded-paths.test.js).
 test('similar strings and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/key.json', '/sa.json', '/keyfile.json', '/credentials.json', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/credentials.json']) {
     assert.equal(classify(path), null, path);
   }
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
@@ -109,16 +122,25 @@ test('new PHPUnit requests are classified before unknown handling and use the kn
   assert.ok(!JSON.stringify(queries).includes('SECRET'));
 });
 
-test('new Swagger discovery routes are classified at collection time, not charged as unknown', async () => {
-  let queries;
-  const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
-  const response = await middleware({ request: new Request('https://example.test/v3/api-docs'), env: { DB: db }, next() { assert.fail('known API probe must not fall through'); } });
-  assert.equal(response.status, 404);
-  const insert = queries.find(query => query.sql.startsWith('INSERT INTO events'));
-  assert.ok(insert);
-  assert.equal(insert.args[1], 'api');
-  assert.equal(insert.args[2], '/v3/api-docs');
-  assert.equal(insert.args[7], '/v3/api-docs');
+test('selected observed paths are categorized at collection time, not charged as unknown', async () => {
+  for (const [path, category] of [
+    ['/v3/api-docs', 'api'],
+    ['/.well-known/openid-configuration', 'api'],
+    ['/config/database.php', 'config'],
+    ['/env.json', 'config'],
+    ['/package.json', 'files'],
+    ['/manifest.json', 'files']
+  ]) {
+    let queries;
+    const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
+    const response = await middleware({ request: new Request('https://example.test' + path), env: { DB: db }, next() { assert.fail('known probe must not fall through'); } });
+    assert.equal(response.status, 404, path);
+    const insert = queries.find(query => query.sql.startsWith('INSERT INTO events'));
+    assert.ok(insert, path);
+    assert.equal(insert.args[1], category, path);
+    assert.equal(insert.args[2], path, path);
+    assert.equal(insert.args[7], path, path);
+  }
 });
 
 test('public API supplies precise event types while preserving historical category/statistics', async () => {
