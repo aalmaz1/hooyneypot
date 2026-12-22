@@ -57,7 +57,6 @@ const cases = [
   ['/credentials.json', 'credential_file', 'secrets', '/credentials.json'],
   ['/manifest.json', 'web_manifest', 'files', '/manifest.json'],
   ['/.vite/manifest.json', 'vite_manifest', 'files', '/.vite/manifest.json'],
-  ['/info.php', 'phpinfo', 'services', '/info.php'],
   ['/v2/api-docs', 'api_spec', 'api', '/v2/api-docs'],
   ['/v3/api-docs', 'api_spec', 'api', '/v3/api-docs'],
   ['/swagger/v1/swagger.json', 'api_spec', 'api', '/swagger/v1/swagger.json'],
@@ -82,7 +81,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 // classify() intentionally stays raw-path only; percent-encoded paths are
 // normalized by the middleware before classification (see encoded-paths.test.js).
 test('similar strings and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json']) {
     assert.equal(classify(path), null, path);
   }
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
@@ -135,8 +134,7 @@ test('selected observed paths are categorized at collection time, not charged as
     ['/env.json', 'config'],
     ['/credentials.json', 'secrets'],
     ['/package.json', 'files'],
-    ['/manifest.json', 'files'],
-    ['/info.php', 'services']
+    ['/manifest.json', 'files']
   ]) {
     let queries;
     const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
