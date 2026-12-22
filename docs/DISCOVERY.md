@@ -58,7 +58,7 @@ To reverse it: `Workers & Pages → hooyneypot → Settings → General → Prev
 Owner actions (Cloudflare-side; this workspace cannot create databases or change bindings):
 
 1. Cloudflare supports separate bindings for production and preview, but they must be declared in `wrangler.toml` with `[env.preview]` / `[env.production]` — not in the read-only dashboard table. `d1_databases` is a non-inheritable key, so override it explicitly for both environments when adding environment blocks. Preview configuration applies to **all** preview deployments; Pages does not support per-branch configuration.
-2. Create a second D1 database (for example `hooyneypot-preview`), apply migrations `0001`–`0004` to it, then add to `wrangler.toml`:
+2. Create a second D1 database (for example `hooyneypot-preview`), apply migrations `0001`–`0005` to it, then add to `wrangler.toml`:
 
    ```toml
    [[env.production.d1_databases]]

@@ -1026,6 +1026,12 @@ td:nth-child(5) {
   font: 10px ui-monospace,monospace;
   color: #cbd8bb;
 }
+#radar-lifetime-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font: 8px/1.4 ui-monospace,monospace;
+}
 .side-bottom .side-label {
   margin-top: 17px;
   padding-top: 15px;
