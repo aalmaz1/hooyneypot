@@ -62,7 +62,6 @@ export const messages = {
   "Swagger UI discovery": "Поиск Swagger UI",
   "OpenID Connect discovery": "Поиск конфигурации OpenID Connect",
   "Dependency manifest probe": "Запрос манифеста зависимостей",
-  "Credential file probe": "Поиск файла учётных данных",
   "Web app manifest request": "Запрос манифеста веб-приложения",
   "Vite build manifest request": "Запрос манифеста сборки Vite",
   "PHPUnit probe": "Поиск PHPUnit",
