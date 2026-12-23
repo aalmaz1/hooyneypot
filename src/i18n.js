@@ -49,6 +49,8 @@ export const messages = {
   "WordPress discovery": "Поиск WordPress",
   "CMS login discovery": "Поиск входа CMS",
   "Environment file probe": "Поиск файла окружения",
+  "Generic env-like path": "Общий путь, похожий на env-маршрут",
+  "Generic PHP info-like path": "Общий путь, похожий на PHP info-страницу",
   "Repository exposure probe": "Поиск открытого репозитория",
   "Admin panel discovery": "Поиск панели управления",
   "phpMyAdmin discovery": "Поиск phpMyAdmin",

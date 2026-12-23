@@ -44,8 +44,11 @@ const cases = [
   ['/swagger-config.json', 'swagger', 'api', '/swagger-config.json'],
   ['/.well-known/openid-configuration', 'oidc', 'api', '/.well-known/openid-configuration'],
   ['/config/database.php', 'config', 'config', '/config/database.php'],
+  ['/application/config/database.php', 'config', 'config', '/application/config/database.php'],
+  ['/system/application/config/database.php', 'config', 'config', '/system/application/config/database.php'],
   ['/config/parameters.yml', 'config', 'config', '/config/parameters.yml'],
   ['/app/config/parameters.yml', 'config', 'config', '/app/config/parameters.yml'],
+  ['/sites/default/settings.local.php', 'config', 'config', '/sites/default/settings.local.php'],
   ['/package.json', 'manifest', 'files', '/package.json'],
   ['/composer.json', 'manifest', 'files', '/composer.json'],
   ['/env.json', 'config', 'config', '/env.json'],
@@ -80,6 +83,13 @@ test('similar strings and generic directories do not imply a known probe', () =>
   for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/credentials.json']) {
     assert.equal(classify(path), null, path);
   }
+  assert.deepEqual(matchPath('/env'), { target: '/env', category: 'unknown', event_type: 'env_like' });
+  assert.equal(classify('/env'), null, 'a generic env-like path stays in the unclassified category');
+  assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/env' }).event_type, 'env_like');
+  assert.deepEqual(matchPath('/info.php'), { target: '/info.php', category: 'unknown', event_type: 'phpinfo_like' });
+  assert.equal(classify('/info.php'), null, 'a generic info.php filename stays in the unclassified category');
+  assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/info.php' }).event_type, 'phpinfo_like');
+  assert.equal(classify('/protected/config/main.php'), null, 'generic config/main.php is not a specific signature');
   for (const path of ['/vendor/SECRET', '/uploads/SECRET', '/.well-known/SECRET']) {
     assert.equal(classify(path), null);
     assert.equal(matchPath(path).event_type, 'unknown');
@@ -127,6 +137,9 @@ test('selected observed paths are categorized at collection time, not charged as
     ['/v3/api-docs', 'api'],
     ['/.well-known/openid-configuration', 'api'],
     ['/config/database.php', 'config'],
+    ['/application/config/database.php', 'config'],
+    ['/system/application/config/database.php', 'config'],
+    ['/sites/default/settings.local.php', 'config'],
     ['/env.json', 'config'],
     ['/package.json', 'files'],
     ['/manifest.json', 'files']
