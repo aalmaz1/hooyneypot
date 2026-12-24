@@ -1198,3 +1198,45 @@ td:nth-child(5) {
   .history-bars { gap: 2px; }
   .history-day small { font-size: 7px; }
 }
+
+/* Five-click operator check for paths the masker had to redact. */
+.path-reveal { cursor: pointer; }
+.path-reveal:hover .redacted-label { text-decoration: underline dotted; }
+.reveal-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.reveal-form input {
+  min-width: 0;
+  width: 132px;
+  padding: 4px 6px;
+  font: 10px ui-monospace,monospace;
+  color: var(--text, #e6edf5);
+  background: #0d1218;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.reveal-form button {
+  padding: 4px 8px;
+  font: 10px ui-monospace,monospace;
+  color: var(--text, #e6edf5);
+  background: #151c24;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.reveal-form button[type="submit"] { border-color: #78afca55; }
+.reveal-status {
+  display: block;
+  width: 100%;
+  font-size: 9px;
+  color: var(--muted);
+}
+.revealed-path {
+  font: 10px ui-monospace,monospace;
+  color: #a1cadd;
+  overflow-wrap: anywhere;
+}

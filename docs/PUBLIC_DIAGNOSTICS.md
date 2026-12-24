@@ -1,6 +1,6 @@
 # Public diagnostics deployment
 
-The public stream shows a masked address (IPv4 /24 or IPv6 /48), an optional daily keyed source alias, and either a known path pattern or a processed unknown path. Full IPs are used only transiently. Query strings and request bodies are not stored; unknown paths undergo best-effort masking before storage. No separate unprocessed URL copy is retained. Processed paths may still contain sensitive information that heuristics miss. No reverse-DNS lookup is performed. Masking and aliases reduce exposure but are not a claim of complete anonymity: a network prefix can still be identifying, and one IP may represent many people.
+The public stream shows a masked address (IPv4 /24 or IPv6 /48), an optional daily keyed source alias, and either a known path pattern or a processed unknown path. Full IPs are used only transiently. Query strings and request bodies are not stored; unknown paths undergo best-effort masking before storage. No readable separate unprocessed URL copy is retained. If `REVEAL_KEY` and `REVEAL_SECRET` are configured, a single AES-GCM copy is stored only for events whose path had to be redacted; the public API never selects it and it is deleted with the row under the seven-day retention. Processed paths may still contain sensitive information that heuristics miss. No reverse-DNS lookup is performed. Masking and aliases reduce exposure but are not a claim of complete anonymity: a network prefix can still be identifying, and one IP may represent many people.
 
 ## 1. Apply schema before deploying code
 
@@ -22,12 +22,25 @@ Without an adequate secret, the application still records masked IPs but returns
 
 For local development, place a disposable `SOURCE_HASH_KEY` in ignored `.dev.vars`. Local requests without Cloudflare's `request.cf` metadata intentionally do not trust an IP header; do not enable an insecure public header override for testing. Synthetic edge metadata is covered in unit tests.
 
-## 3. Deploy and verify
+## 3. Configure the optional operator review key
+
+Masking can occasionally be stricter than necessary. To check those cases without publishing anything, configure two encrypted secrets for Production:
+
+```bash
+openssl rand -base64 32   # REVEAL_KEY  (exactly 32 bytes, base64)
+openssl rand -hex 32      # REVEAL_SECRET (at least 16 characters)
+```
+
+Both must be present: a key without a secret is ignored, a secret without a key is ignored, and the feature then behaves as if it did not exist (`POST /api/reveal` returns 404). When both are set, the middleware seals the raw path with AES-GCM for events whose stored hint contains `[redacted]`, and `POST /api/reveal` with `{"id": <event id>, "secret": "<REVEAL_SECRET>"}` returns `{ id, path }` for those events only. The dashboard exposes this as five clicks on a masked path cell; the secret is compared on the server and never stored in the browser, cookies or `localStorage`.
+
+Operational consequences to accept before enabling it: the database then holds recoverable paths for those events, in production and in any preview deployment that shares the same D1 database, plus provider-managed backups. Rotating `REVEAL_KEY` makes older sealed rows unreadable; deleting it leaves undecryptable blobs until retention removes them. The `/api/reveal` endpoint is protected only by the secret, so treat it like a password: no rate-limit sharding, no logging, no reuse of `SOURCE_HASH_KEY`.
+
+## 4. Deploy and verify
 
 1. Merge/deploy after schema initialization and secret configuration.
-2. Make one manual request to your own decoy, then inspect `/api/events` and the stream. It is a test event, not an outside attack.
+2. Apply `migrations/0006_sealed_path.sql` before deploying code that writes `sealed_path`, then make one manual request to your own decoy and inspect `/api/events` and the stream. It is a test event, not an outside attack.
 3. New edge events should contain `masked_ip`, optional `source_id`, and `path_hint`. All new source fields are nullable; historical events show “Not available” and cannot be reconstructed.
-4. A request such as `/vendor/phpunit/example-test` can yield the fixed hint `/vendor/phpunit/…`. Unknown 404 paths now retain useful directory/file names after processing: `/backup/config.old.php` remains readable; `/reset-password/shortSecret` becomes `/reset-password/[token]`. Query/fragment text is discarded, encoded segments are checked, suspected emails/IDs/tokens and unsafe characters are masked. Top targets also uses these processed values. Old `/[redacted]` records cannot be recovered.
+4. A request such as `/vendor/phpunit/example-test` can yield the fixed hint `/vendor/phpunit/…`. Unknown 404 paths now retain useful directory/file names after processing: `/backup/config.old.php` remains readable; `/reset-password/shortSecret` becomes `/reset-password/[token]`. Query/fragment text is discarded, encoded segments are checked, suspected emails/IDs/tokens and unsafe characters are masked. Top targets also uses these processed values. Old `/[redacted]` records written before sealing was configured cannot be recovered; sealed rows can be checked with the operator secret until they age out.
 
 Source diagnostics use the same seven-day visibility window, on-next-event cleanup, 5,000-event global budget and 250-event unknown sub-budget as the event log. They do not add a second stream of records. Provider-side processing and D1 backups are separate. Removing or rotating the secret does not delete already stored aliases; existing records age out under the normal retention policy.
 

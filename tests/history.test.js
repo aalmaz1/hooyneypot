@@ -18,7 +18,7 @@ test('history window crosses year boundaries and validates input before querying
 });
 
 test('SQLite triggers count actual inserts, preserve totals after retention and record both caps', async () => {
-  const schema = (await Promise.all(['0001_events.sql','0002_public_diagnostics.sql','0003_client_family.sql','0004_monthly_history.sql','0005_lifetime_total.sql'].map(name => readFile(new URL('../migrations/' + name, import.meta.url), 'utf8')))).join('\n');
+  const schema = (await Promise.all(['0001_events.sql','0002_public_diagnostics.sql','0003_client_family.sql','0004_monthly_history.sql','0005_lifetime_total.sql','0006_sealed_path.sql'].map(name => readFile(new URL('../migrations/' + name, import.meta.url), 'utf8')))).join('\n');
   const now = Math.floor(Date.now()/1000);
   async function capture(category, timestamp = now) {
     let queries;

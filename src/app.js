@@ -29,6 +29,67 @@ function demoData() {
   return { events, stats: { total: 1248, countries: 23, secrets: 386 }, hours: Array.from({ length: 24 }, (_, i) => ({ hour: Math.floor(now / 3600) * 3600 - (23 - i) * 3600, count: [14, 26, 18, 35, 25, 49, 32, 15, 48, 36, 73, 50, 34, 62, 46, 95, 42, 65, 84, 57, 38, 62, 99, 142][i] })), targets: paths.map((p, i) => ({ target: p[1], count: [386, 301, 246, 193, 122][i] })), limited: false, updatedAt: now };
 }
 function updateRadar() { renderRadar(document, { data, demo, disconnected, t, locale: locale(), clock: clock() }); }
+// Masking is intentional, but it can be too strict. Five clicks on a masked path
+// offer an operator check against the encrypted copy; the secret is never stored
+// in the browser and is verified on the server.
+const REVEAL_CLICKS = 5;
+const REVEAL_WINDOW = 4000;
+function revealTarget(cell, event) {
+  const label = element('span', cell.textContent, 'redacted-label');
+  const form = element('form', '', 'reveal-form');
+  const input = element('input');
+  input.type = 'password';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-label', t('Operator secret'));
+  input.placeholder = t('Operator secret');
+  const submit = element('button', t('Show'));
+  submit.type = 'submit';
+  const cancel = element('button', t('Cancel'));
+  cancel.type = 'button';
+  const status = element('small', '', 'reveal-status');
+  status.setAttribute('role', 'status');
+  form.append(input, submit, cancel, status);
+  const close = () => { input.value = ''; status.textContent = ''; cell.replaceChildren(label); };
+  cancel.addEventListener('click', close);
+  form.addEventListener('submit', async submitted => {
+    submitted.preventDefault();
+    if (!input.value) { status.textContent = t('Operator secret is required.'); return; }
+    submit.disabled = true;
+    status.textContent = t('Checking…');
+    try {
+      const response = await fetch('/api/reveal', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: event.id, secret: input.value }) });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok && typeof payload.path === 'string' && payload.path.startsWith('/')) {
+        cell.replaceChildren(element('code', payload.path, 'revealed-path'));
+        cell.title = t('Revealed from the encrypted operator copy.');
+        return;
+      }
+      status.textContent = response.status === 403 ? t('Wrong secret.') : t('Path could not be revealed.');
+      submit.disabled = false;
+    } catch {
+      status.textContent = t('Path could not be revealed.');
+      submit.disabled = false;
+    }
+  });
+  cell.replaceChildren(label, form);
+  input.focus();
+}
+function attachReveal(cell, event) {
+  cell.classList.add('path-reveal');
+  cell.tabIndex = 0;
+  let clicks = 0;
+  let timer = null;
+  const register = () => {
+    clicks += 1;
+    clearTimeout(timer);
+    if (clicks >= REVEAL_CLICKS) { clicks = 0; revealTarget(cell, event); return; }
+    timer = setTimeout(() => { clicks = 0; }, REVEAL_WINDOW);
+  };
+  cell.addEventListener('click', ev => { if (!ev.target.closest('.reveal-form')) register(); });
+  cell.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); register(); } });
+}
+
 function render() {
   updateTimeControls();
   updateRadar();
@@ -58,9 +119,10 @@ function render() {
     source.append(element('span', e.masked_ip || t('Not available'), 'source-address'), element('small', e.source_id || t('No source alias'), 'source-alias'));
     const savedPath = e.path_hint || e.target;
     const missingPath = savedPath === '/[unclassified]';
-    const hiddenPath = savedPath === '/[redacted]';
-    const target = element('td', missingPath ? t('Path not recorded') : hiddenPath ? t('Path redacted') : savedPath);
-    target.title = missingPath ? t('The requested path was not stored for this event and cannot be recovered.') : e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
+    const redactedPath = savedPath.includes('[redacted]');
+    const target = element('td', missingPath ? t('Path not recorded') : redactedPath ? t('Path redacted') : savedPath);
+    target.title = missingPath ? t('The requested path was not stored for this event and cannot be recovered.') : redactedPath ? t('Masked before storage. Click five times to check the encrypted operator copy.') : e.category === 'unknown' ? t('Processed path or legacy pattern; original unknown path is not stored.') : e.target;
+    if (redactedPath) attachReveal(target, e);
     const client = element('td', e.client === 'Other' ? t('Other client') : (e.client || t('No data')), 'event-client');
     client.title = t('Reported User-Agent family; can be spoofed. Not proof of a bot or person.');
     row.append(time, source, element('td', country), label, target, element('td', e.method), client); return row;
