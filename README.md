@@ -10,7 +10,7 @@
 
 ## Purpose
 
-Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, login panels, backups, configs, service endpoints) into a public, readable event stream—without storing unnecessary identifying data.
+Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, credential dotfiles such as `.npmrc`/`.pypirc`, login panels, backups, configs, service endpoints) into a public, readable event stream—without storing unnecessary identifying data.
 
 The project helps explore three questions:
 

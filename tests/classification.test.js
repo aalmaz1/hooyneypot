@@ -20,6 +20,11 @@ const cases = [
   ['/application_default_credentials.json', 'gcp', 'secrets', '/application_default_credentials.json'],
   ['/config/app/.env', 'env', 'secrets', '/config/app/.env'],
   ['/production/.env.local', 'env', 'secrets', '/production/.env.local'],
+  ['/.pypirc', 'pypirc', 'secrets', '/.pypirc'],
+  ['/.npmrc', 'npmrc', 'secrets', '/.npmrc'],
+  ['/.netrc', 'netrc', 'secrets', '/.netrc'],
+  ['/.git-credentials', 'git_credentials', 'secrets', '/.git-credentials'],
+  ['/app/.gitconfig', 'gitconfig', 'secrets', '/app/.gitconfig'],
   ['/phpinfo.php', 'phpinfo', 'services', '/phpinfo.php'],
   ['/staging/phpinfo.php', 'phpinfo', 'services', '/staging/phpinfo.php'],
   ['/php-info.php', 'phpinfo', 'services', '/php-info.php'],
@@ -80,7 +85,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 // classify() intentionally stays raw-path only; percent-encoded paths are
 // normalized by the middleware before classification (see encoded-paths.test.js).
 test('similar strings and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/credentials.json']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/credentials.json', '/pypirc', '/.pypirc-other', '/.npmrc.bak', '/.netrc.txt', '/.git-credentials.json', '/app/gitconfig', '/.gitconfigs']) {
     assert.equal(classify(path), null, path);
   }
   assert.deepEqual(matchPath('/env'), { target: '/env', category: 'unknown', event_type: 'env_like' });
@@ -141,6 +146,9 @@ test('selected observed paths are categorized at collection time, not charged as
     ['/system/application/config/database.php', 'config'],
     ['/sites/default/settings.local.php', 'config'],
     ['/env.json', 'config'],
+    ['/.pypirc', 'secrets'],
+    ['/.npmrc', 'secrets'],
+    ['/.git-credentials', 'secrets'],
     ['/package.json', 'files'],
     ['/manifest.json', 'files']
   ]) {
