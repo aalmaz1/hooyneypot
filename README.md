@@ -74,6 +74,7 @@ Recorded diagnostics are public. The application limits what it retains:
 | Source alias | Optional keyed HMAC alias derived from the IP and UTC date; changes daily, not a person identifier |
 | Client | Allowlisted User-Agent family only; no raw header, versions or OS/device details retained |
 | Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized nested filenames (`.env`, backups, configs, `phpinfo`, GCP/Firebase credentials) and eligible unknown requests |
+| Masked paths | A path the masker had to redact shows as *Path redacted*. If `REVEAL_KEY` and `REVEAL_SECRET` are configured, one AES-GCM copy is stored for that event only, the public API never returns it, and five clicks on the cell let the operator check it server-side with the secret. Without the key nothing is stored |
 | Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate unprocessed URL copies |
 
 Unknown-path processing strips query strings and masks suspected sensitive segments, bounded to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, heuristics can miss sensitive content, and masked addresses and daily aliases do not guarantee anonymity either.

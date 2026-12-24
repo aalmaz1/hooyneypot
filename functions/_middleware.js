@@ -1,6 +1,7 @@
 import { clientFamily } from '../lib/client.js';
 import { sanitizePublicPath, normalizePathForClassification } from '../lib/path-sanitizer.js';
 import { publicSource } from '../lib/diagnostics.js';
+import { sealPath } from '../lib/seal.js';
 import { classify, isUnknownCandidate, record } from '../lib/honeypot.js';
 export async function onRequest(context) {
   const { request, env } = context;
@@ -22,7 +23,19 @@ export async function onRequest(context) {
   if (env.DB) {
     try {
       const source = await publicSource(request, env.SOURCE_HASH_KEY);
-      await record(env.DB, { ...trap, method, country, client: clientFamily(request.headers.get('User-Agent')), ...source, path_hint: trap.category === 'unknown' ? sanitizePublicPath(path) : trap.target });
+      const pathHint = trap.category === 'unknown' ? sanitizePublicPath(path) : trap.target;
+      // If masking had to drop a segment, keep an encrypted copy so the operator
+      // can check whether the masker was too strict. Nothing is sealed unless
+      // REVEAL_KEY and REVEAL_SECRET are configured; the column is never public.
+      const sealed = pathHint.includes('[redacted]') ? await sealPath(path, env) : null;
+      const store = (sealedPath) => record(env.DB, { ...trap, method, country, client: clientFamily(request.headers.get('User-Agent')), ...source, path_hint: pathHint, sealed_path: sealedPath });
+      try { await store(sealed); }
+      catch (error) {
+        // A database still on migration 0005 rejects the sealed column. Losing the
+        // event would be worse than losing the operator copy, so retry without it.
+        if (!sealed) throw error;
+        await store(null);
+      }
     }
     catch { console.error('Event storage unavailable'); }
   }
