@@ -71,8 +71,39 @@ const cases = [
   ['/ecp/private', 'exchange', 'services', '/ecp/…'],
   ['/cgi-bin/private', 'cgi', 'services', '/cgi-bin/…'],
   ['/solr/admin/private', 'solr', 'services', '/solr/…'],
-  ['/boaform/private', 'router', 'login', '/boaform/…']
+  ['/boaform/private', 'router', 'login', '/boaform/…'],
+  ['/db.sql', 'backup', 'files', '/db.sql'],
+  ['/app/db.sql.gz', 'backup', 'files', '/app/db.sql.gz'],
+  ['/config.yml', 'config', 'config', '/config.yml'],
+  ['/deploy/config.yaml', 'config', 'config', '/deploy/config.yaml'],
+  ['/netlify.toml', 'config', 'config', '/netlify.toml'],
+  ['/fly.toml', 'config', 'config', '/fly.toml'],
+  ['/railway.toml', 'config', 'config', '/railway.toml'],
+  ['/sftp-config.json', 'config', 'config', '/sftp-config.json'],
+  ['/.htaccess', 'config', 'config', '/.htaccess'],
+  ['/credentials.json', 'credentials', 'secrets', '/credentials.json'],
+  ['/api/credentials.json', 'credentials', 'secrets', '/api/credentials.json'],
+  ['/.htpasswd', 'htpasswd', 'secrets', '/.htpasswd'],
+  ['/.pgpass', 'pgpass', 'secrets', '/.pgpass'],
+  ['/.s3cfg', 's3cfg', 'secrets', '/.s3cfg'],
+  ['/.vault-token', 'vault_token', 'secrets', '/.vault-token'],
+  ['/.dev.vars', 'dev_vars', 'secrets', '/.dev.vars'],
+  ['/terraform.tfstate', 'terraform', 'secrets', '/terraform.tfstate'],
+  ['/id_rsa', 'ssh', 'secrets', '/id_rsa'],
+  ['/backup/id_dsa', 'ssh', 'secrets', '/backup/id_dsa'],
+  ['/.svn/wc.db', 'svn', 'secrets', '/.svn/…'],
+  ['/.svn/entries', 'svn', 'secrets', '/.svn/…'],
+  ['/.DS_Store', 'ds_store', 'files', '/.DS_Store'],
+  ['/elmah.axd', 'aspnet_debug', 'services', '/elmah.axd'],
+  ['/trace.axd', 'aspnet_debug', 'services', '/trace.axd']
 ];
+
+test('popular scanner paths from 2026 probe reports are recognized and not confused with lookalikes', () => {
+  for (const path of ['/config.yml.txt', '/myconfig.yml', '/api/mycredentials.json', '/id_rsa.pub', '/.svnignore', '/.htaccess.txt', '/db.txt', '/.DS_Store.bak', '/elmah.axd.html', '/.dev.varsx', '/constructor', '/__proto__']) {
+    assert.equal(classify(path), null, path);
+    assert.ok(!matchPath(path) || matchPath(path).event_type === 'unknown', path);
+  }
+});
 
 test('specific rules precede generic families and expose only canonical vocabulary', () => {
   for (const [path, event_type, category, target] of cases) {
@@ -85,7 +116,7 @@ test('specific rules precede generic families and expose only canonical vocabula
 // classify() intentionally stays raw-path only; percent-encoded paths are
 // normalized by the middleware before classification (see encoded-paths.test.js).
 test('similar strings and generic directories do not imply a known probe', () => {
-  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/credentials.json', '/pypirc', '/.pypirc-other', '/.npmrc.bak', '/.netrc.txt', '/.git-credentials.json', '/app/gitconfig', '/.gitconfigs']) {
+  for (const path of ['/vendor/phpunit-other/SECRET', '/wp-administer', '/.environment', '/app/.environment', '/.ssh-other', '/actuator-health', '/phpunitish', '/%76endor/phpunit/SECRET', '/users/person@example.com', '/info', '/info.php', '/pinfo.php', '/i.php', '/p.php', '/pi.php', '/php.php', '/test.php', '/debug.php', '/phpinfo-guide', '/_environment', '/v4/api-docs', '/swagger/v2/swagger.json', '/swagger-ui/swagger-config.json', '/env', '/.well-known/openid-configuration/extra', '/foo/config/parameters.yml', '/vendor/package.json', '/api/env.json', '/api/key.json', '/assets/manifest.json', '/sa.json', '/keyfile.json', '/key.json', '/pypirc', '/.pypirc-other', '/.npmrc.bak', '/.netrc.txt', '/.git-credentials.json', '/app/gitconfig', '/.gitconfigs']) {
     assert.equal(classify(path), null, path);
   }
   assert.deepEqual(matchPath('/env'), { target: '/env', category: 'unknown', event_type: 'env_like' });
