@@ -42,7 +42,7 @@ test('unsafe, malformed or unbounded encodings are not normalized', () => {
   ]) assert.equal(normalizePathForClassification(value), null, String(value));
 });
 
-test('encoded decoys use the known-category budget, not the unknown sub-budget', async () => {
+test('encoded decoys use the known-category budget and retain the requested path', async () => {
   const { queries, db } = captureDb();
   const response = await onRequest({
     request: new Request('https://example.test/%78mlrpc.php'),
@@ -53,8 +53,8 @@ test('encoded decoys use the known-category budget, not the unknown sub-budget',
   assert.equal(queries.length, 6, 'no 250/day unknown-budget statement is issued');
   const stored = JSON.stringify(queries);
   assert.ok(!stored.includes('/[unclassified]'));
-  assert.ok(!stored.includes('%78'), 'raw encoded path is never stored');
-  assert.ok(stored.includes('/xmlrpc.php'));
+  assert.ok(stored.includes('/%78mlrpc.php'), 'the full requested path is visible');
+  assert.ok(stored.includes('/xmlrpc.php'), 'the canonical classification target is retained');
 });
 
 test('encoded nested secrets and phpinfo probes are classified at collection time', async () => {
@@ -70,8 +70,9 @@ test('encoded nested secrets and phpinfo probes are classified at collection tim
       next: () => new Response('Safe 404', { status: 404 })
     });
     assert.equal(queries.length, 6, path);
-    assert.ok(JSON.stringify(queries).includes('"' + category + '"'), path + ' must be stored as ' + category);
-    assert.ok(!JSON.stringify(queries).includes('%'), path + ' must not retain the raw escape');
+    const stored = JSON.stringify(queries);
+    assert.ok(stored.includes('"' + category + '"'), path + ' must be stored as ' + category);
+    assert.ok(stored.includes(path), path + ' must retain the full requested path');
   }
 });
 
@@ -92,7 +93,7 @@ test('encoded asset and API misses stay outside unknown collection', async () =>
   }
 });
 
-test('encoded separators fall back to the raw path and publish only a redacted hint', async () => {
+test('encoded separators fall back to raw classification but the full path is stored', async () => {
   const { queries, db } = captureDb();
   await onRequest({
     request: new Request('https://example.test/api%2Fmissing'),
@@ -100,22 +101,21 @@ test('encoded separators fall back to the raw path and publish only a redacted h
     next: () => new Response('Safe 404', { status: 404 })
   });
   const stored = JSON.stringify(queries);
-  assert.ok(stored.includes('/[redacted]'), 'decoded separator must not be published');
-  assert.ok(!stored.includes('api%2Fmissing'), 'raw escape must not be published');
+  assert.ok(stored.includes('/api%2Fmissing'), 'the requested path is not masked');
+  assert.ok(stored.includes('/[unclassified]'));
   assert.equal(queries.length, 7, 'fallback still uses the unknown sub-budget');
 });
 
-test('encoded unknown paths still publish only the processed, masked hint', async () => {
+test('encoded unknown paths retain the full path and exclude query text', async () => {
   const { queries, db } = captureDb();
   await onRequest({
-    request: new Request('https://example.test/reset%2Dpassword/SECRET?token=SECRET'),
+    request: new Request('https://example.test/reset%2Dpassword/PATH_SECRET?token=QUERY_SECRET'),
     env: { DB: db },
     next: () => new Response('Safe 404', { status: 404 })
   });
   assert.equal(queries.length, 7, 'genuinely unknown requests still use the 250/day sub-budget');
   const stored = JSON.stringify(queries);
-  assert.ok(!stored.includes('SECRET'));
-  assert.ok(!stored.includes('reset%2Dpassword'));
+  assert.ok(stored.includes('/reset%2Dpassword/PATH_SECRET'));
   assert.ok(stored.includes('/[unclassified]'));
-  assert.ok(stored.includes('/reset-password/[token]'));
+  assert.ok(!stored.includes('QUERY_SECRET'));
 });

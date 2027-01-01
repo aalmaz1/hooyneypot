@@ -9,7 +9,7 @@ Production URL: https://hooyneypot.pages.dev/
 - A sitemap listing only the dashboard and educational pages.
 - robots.txt allows educational pages, requests that compliant crawlers avoid the API and selected traps, and advertises the sitemap. Robots directives are requests, not access controls; they do not force indexing or attract bots.
 - API and decoy responses carry `X-Robots-Tag: noindex, nofollow`. Actual decoys are not promoted as indexable content.
-- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted with processed paths and heuristic masking with a 250-per-day sub-budget; asset/API misses are excluded.
+- A genuine static 404 fallback prevents arbitrary unknown paths from becoming dashboard-shaped soft 404s. Eligible unknown 404 routes are now counted with full requested paths and a 250-per-day sub-budget; asset/API misses are excluded. Query strings are not stored.
 - Internal links between the dashboard and documentation. Static documentation/sitemap routes bypass Functions to avoid unnecessary compute.
 
 ## Verifying the deployed build
@@ -85,7 +85,7 @@ These are operational settings plus one Wrangler configuration change. A new cus
 
 ## Honest launch post (adapt before publishing)
 
-> I built Hooyneypot, a public, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store raw IP addresses or request bodies; public diagnostics include masked network prefixes, optional daily aliases and known patterns or processed unknown paths. Unknown-path masking is heuristic, not guaranteed anonymization. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
+> I built Hooyneypot, a public, low-interaction web honeypot on Cloudflare Pages and D1. It records requests to safe decoy paths and displays a public activity dashboard. It does not run commands or store raw IP addresses, request bodies or query strings; public diagnostics include masked network prefixes, optional daily aliases and full requested paths. Full paths are public and may contain sensitive text, so do not submit real secrets. Demo events are explicitly labeled and never written to the database. I am documenting measurement limits, manual-test contamination and what can be learned from a small public deployment.
 >
 > Experiment: https://hooyneypot.pages.dev/experiment
 > Dashboard: https://hooyneypot.pages.dev/

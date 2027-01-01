@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseAddress, publicSource } from '../lib/diagnostics.js';
 import { onRequest } from '../functions/_middleware.js';
 
-function edgeRequest(ip, path = '/vendor/phpunit/SECRET?token=SECRET') {
+function edgeRequest(ip, path = '/vendor/phpunit/PATH_SECRET?token=QUERY_SECRET') {
   const request = new Request('https://example.test' + path, { headers: { 'CF-Connecting-IP': ip } });
   Object.defineProperty(request, 'cf', { value: { country: 'DE' } });
   return request;
@@ -31,14 +31,15 @@ test('aliases are keyed, daily, normalized and absent without an adequate secret
   assert.deepEqual(await publicSource(local, secret), { masked_ip: null, source_id: null });
 });
 
-test('middleware persists only public diagnostics, never raw IP, URL, key or authorization', async () => {
+test('middleware stores the full path but never raw IP, query, key or authorization', async () => {
   const queries = [];
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(statements) { queries.push(...statements); } };
   const response = await onRequest({ request: edgeRequest('203.0.113.42'), env: { DB: db, SOURCE_HASH_KEY: secret }, next: () => new Response('Not found', { status: 404 }) });
   assert.equal(response.status, 404);
   const stored = JSON.stringify(queries);
-  for (const value of ['203.0.113.42', 'SECRET', secret, 'token=']) assert.ok(!stored.includes(value));
+  for (const value of ['203.0.113.42', 'QUERY_SECRET', secret, 'token=']) assert.ok(!stored.includes(value));
   assert.ok(stored.includes('203.0.113.xxx'));
   assert.ok(stored.includes('/vendor/phpunit/…'));
+  assert.ok(stored.includes('/vendor/phpunit/PATH_SECRET'));
   assert.ok(stored.includes('source-'));
 });

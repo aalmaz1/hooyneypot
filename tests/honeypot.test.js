@@ -46,15 +46,16 @@ test('unknown collection excludes site content, API routes and asset misses', ()
   assert.equal(isUnknownCandidate('/unrecognized/private-token'), true);
 });
 
-test('unknown events preserve fallback response and redact raw paths', async () => {
+test('unknown events preserve fallback response and store the full path without query text', async () => {
   const queries = [];
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries.push(...s); } };
   const fallback = new Response('Safe 404', { status: 404 });
-  const response = await middleware({ request: new Request('https://example.test/unrecognized/reset/SECRET?token=SECRET'), env: { DB: db }, next: () => fallback });
+  const response = await middleware({ request: new Request('https://example.test/unrecognized/reset/PATH_SECRET?token=QUERY_SECRET'), env: { DB: db }, next: () => fallback });
   assert.equal(response, fallback);
   assert.equal(queries.length, 7);
   assert.equal(queries[2].args[1], UNKNOWN_LIMIT + 1);
-  assert.ok(!JSON.stringify(queries).includes('SECRET'));
+  assert.ok(JSON.stringify(queries).includes('/unrecognized/reset/PATH_SECRET'));
+  assert.ok(!JSON.stringify(queries).includes('QUERY_SECRET'));
   assert.ok(JSON.stringify(queries).includes('/[unclassified]'));
 });
 
