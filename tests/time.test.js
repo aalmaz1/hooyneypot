@@ -70,12 +70,14 @@ test('display mode persists across reloads, updates radar/tooltips, and preserve
   assert.equal(first.document.querySelectorAll('#events tr:first-child td').length, 7, 'date is a second line, not a new column');
   assert.match(first.document.querySelector('.bar').title, /UTC/);
   assert.equal(requests, 1, 'format switches must not fetch again');
-  first.click('#demo'); first.click('[data-filter="secrets"]'); first.click('[data-time-mode="local"]');
-  assert.equal(first.document.querySelector('#activity-radar').dataset.state, 'demo');
-  assert.equal(first.document.querySelector('[data-filter="secrets"]').classList.contains('selected'), true);
+  // Check the fixed event timestamp before demo mode replaces it with events
+  // generated at the current time. Demo dates must not be tied to 2026.
   first.click('[data-language="ru"]');
   assert.match(first.document.querySelector('#event-time-heading').textContent, /ВРЕМЯ/);
   assert.match(first.document.querySelector('#events td .event-date').textContent, /2026/);
+  first.click('#demo'); first.click('[data-filter="secrets"]'); first.click('[data-time-mode="local"]');
+  assert.equal(first.document.querySelector('#activity-radar').dataset.state, 'demo');
+  assert.equal(first.document.querySelector('[data-filter="secrets"]').classList.contains('selected'), true);
   first.click('[data-time-mode="utc"]');
   const second = await load();
   assert.equal(second.document.querySelector('[data-time-mode="utc"]').getAttribute('aria-pressed'), 'true');

@@ -158,14 +158,16 @@ test('every subtype has an English label and Russian translation without exploit
   }
 });
 
-test('new PHPUnit requests are classified before unknown handling and use the known-event budget', async () => {
+test('new PHPUnit requests are classified before unknown handling and retain the full path', async () => {
   let queries;
   const db = { prepare(sql) { return { bind(...args) { return { sql, args }; } }; }, async batch(s) { queries = s; } };
-  const response = await middleware({ request: new Request('https://example.test/vendor/phpunit/SECRET?token=SECRET'), env: { DB: db }, next() { assert.fail('recognized probe must not fall through'); } });
+  const response = await middleware({ request: new Request('https://example.test/vendor/phpunit/PATH_SECRET?token=QUERY_SECRET'), env: { DB: db }, next() { assert.fail('recognized probe must not fall through'); } });
   assert.equal(response.status, 404);
   assert.equal(queries.length, 6);
-  assert.ok(JSON.stringify(queries).includes('/vendor/phpunit/…'));
-  assert.ok(!JSON.stringify(queries).includes('SECRET'));
+  const insert = queries.find(query => query.sql.startsWith('INSERT INTO events'));
+  assert.equal(insert.args[2], '/vendor/phpunit/…');
+  assert.equal(insert.args[7], '/vendor/phpunit/PATH_SECRET');
+  assert.ok(!JSON.stringify(queries).includes('QUERY_SECRET'));
 });
 
 test('selected observed paths are categorized at collection time, not charged as unknown', async () => {

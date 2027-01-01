@@ -1,5 +1,5 @@
--- Operator-only recovery for events whose path could not be published safely.
--- The column holds AES-GCM ciphertext, is never selected by the public API, and
--- is removed together with the row by the seven-day retention cleanup. When the
--- deployment does not configure a reveal key, this column stays empty.
+-- Legacy encrypted copies for events recorded before full paths became public.
+-- New events do not write this column. If present, APIs may decrypt it with
+-- REVEAL_KEY for display but never return the ciphertext itself. The row and
+-- its sealed copy are removed together by the seven-day retention cleanup.
 ALTER TABLE events ADD COLUMN sealed_path TEXT;

@@ -10,7 +10,7 @@
 
 ## Purpose
 
-Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, credential dotfiles such as `.npmrc`/`.pypirc`, login panels, backups, configs, service endpoints) into a public, readable event stream—without storing unnecessary identifying data.
+Hooyneypot is a personal security research project that turns requests to inert web decoys (`.env`, `.git`, credential dotfiles such as `.npmrc`/`.pypirc`, login panels, backups, configs, service endpoints) into a public, readable event stream—without storing raw IP addresses or request bodies.
 
 The project helps explore three questions:
 
@@ -39,7 +39,7 @@ The stream shows the latest **80 events within seven days**. The dashboard polls
 
 **A request is not proof of an attack.** Counts represent recorded requests, not people, unique attackers or successful compromises. Traffic can include automated scanners, research tools and manual checks, including the project's own tests; the log does not automatically distinguish these sources.
 
-- **Path rankings exclude unavailable paths.** Legacy `/[unclassified]` and fully redacted `/[redacted]` placeholders never appear as requested URLs: they drop out of the rankings into one *no available path* count, while their requests stay in overall statistics. Useful processed unknown paths remain in the ranking.
+- **Path rankings use stored full paths.** New events rank the complete requested path. Legacy `/[unclassified]` and `/[redacted]` placeholders without a usable stored path drop out of the rankings into one *no available path* count, while their requests stay in overall statistics.
 - **Event labels describe endpoint patterns.** A request to `/.env` is an environment-file probe, not evidence that a secret was exposed; eligible unknown 404 paths remain **Unclassified**, not declared attacks.
 - **Source details are context, not identity.** VPNs, proxies, shared networks and address rotation limit attribution; countries describe approximate network geolocation, not a person's location.
 - **Client names are self-reported.** The User-Agent family can be spoofed: a browser name does not establish a human visitor, a crawler name does not verify the sender.
@@ -73,17 +73,17 @@ Recorded diagnostics are public. The application limits what it retains:
 | Source address | Masked to an IPv4 /24 or IPv6 /48 prefix; full IPs are used transiently, not stored |
 | Source alias | Optional keyed HMAC alias derived from the IP and UTC date; changes daily, not a person identifier |
 | Client | Allowlisted User-Agent family only; no raw header, versions or OS/device details retained |
-| Paths | Fixed canonical patterns for exact decoys and recognized family prefixes; processed paths for recognized nested filenames (`.env`, backups, configs, `phpinfo`, GCP/Firebase credentials) and eligible unknown requests |
-| Masked paths | A path the masker had to redact shows as *Path redacted*. If `REVEAL_KEY` and `REVEAL_SECRET` are configured, one AES-GCM copy is stored for that event only, the public API never returns it, and five clicks on the cell let the operator check it server-side with the secret. Without the key nothing is stored |
-| Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate unprocessed URL copies |
+| Paths | The complete requested path is stored in `path_hint` for every recorded event and shown in the stream and rankings. A canonical target is also retained for classification and budgets. Paths are not masked and require no secret |
+| Legacy sealed paths | Rows written by the old masking version may have an AES-GCM `sealed_path`. When `REVEAL_KEY` is configured, the events API opens that copy automatically and returns the full path without returning the ciphertext. `REVEAL_SECRET` is no longer required |
+| Not retained by the application | Query strings, request bodies, cookies, authorization headers or separate URL copies. Full paths can still contain sensitive text, so do not submit real secrets or personal information |
 
-Unknown-path processing strips query strings and masks suspected sensitive segments, bounded to **240 characters and 12 segments**. **This is best-effort masking, not guaranteed anonymization:** directory and file names can remain visible, heuristics can miss sensitive content, and masked addresses and daily aliases do not guarantee anonymity either.
+Full requested paths are shown without segment masking or truncation; only query strings and fragments are removed. Masked addresses and daily aliases still reduce source exposure, but they do not guarantee anonymity. Historical rows whose only copy was masked and which have no decryptable sealed copy cannot be reconstructed; unavailable placeholders are shown as **Path not recorded**.
 
 Missing client headers and old records without client data show **No data**; unrecognized families show **Other client**. Information not collected cannot be reconstructed later.
 
 Do not submit real secrets or personal information to the decoys. The application sets no cookies and uses no third-party analytics or trackers; the dashboard stores only `hooyneypot-language` and `hooyneypot-time-mode` in `localStorage`, which never leaves the browser.
 
-If a request accidentally leaves personal data or a secret in a public processed path, request removal via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) within the seven-day retention window with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
+If a request accidentally leaves personal data or a secret in a public path, request removal via [GitHub Issues](https://github.com/aalmaz1/hooyneypot/issues) within the seven-day retention window with only the approximate UTC timestamp and category—**do not post raw IP addresses, secrets or personal data in a public issue**. These statements describe application storage; Cloudflare's infrastructure processing, logs and database backups are separate.
 
 ## Operational boundaries
 
@@ -95,11 +95,11 @@ If a request accidentally leaves personal data or a secret in a public processed
 
 ## Repository layout
 
-- `functions/` — Pages middleware (`_middleware.js`) and read-only APIs (`GET /api/events`, `GET /api/history?month=YYYY-MM`)
+- `functions/` — Pages middleware (`_middleware.js`) and APIs (`GET /api/events`, `GET /api/history?month=YYYY-MM`, compatibility `POST /api/reveal`)
 - `lib/` — endpoint classification (`classification.js`), path processing (`path-sanitizer.js`), IP masking and daily HMAC aliases (`diagnostics.js`), client families (`client.js`), D1 recording helpers (`honeypot.js`)
 - `src/` — browser ES module sources, bundled into `public/app.bundle.js` by `esbuild`
 - `public/` — static Pages output: HTML pages, `style.css`, `_headers`, `_routes.json`, social/SEO assets
-- `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0005`)
+- `migrations/` — ordered D1/SQLite schema migrations (`0001`–`0006`)
 - `scripts/` — build script (`build.mjs`)
 - `tests/` — `node:test` suite with `linkedom` and in-memory SQLite checks
 - `docs/` — maintainer notes: [public diagnostics](docs/PUBLIC_DIAGNOSTICS.md), [monthly history](docs/MONTHLY_HISTORY.md), [discovery checklist](docs/DISCOVERY.md)
