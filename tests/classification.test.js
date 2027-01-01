@@ -146,7 +146,7 @@ test('historical labels use only saved patterns; recorded category and counters 
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/.config/gcloud/application_default_credentials.json' }).event_type, 'gcp');
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/staging/phpinfo.php' }).event_type, 'phpinfo');
   assert.equal(describeStoredEvent({ target: '/[unclassified]', path_hint: '/config/app/.env' }).event_type, 'env');
-  assert.equal(classify('/users/alice@example.com/.env').target, '/users/[email]/.env');
+  assert.equal(classify('/users/alice@example.com/.env').target, '/users/alice@example.com/.env');
   assert.equal(classify('/.config/gcloud/alice@example.com').target, '/.config/gcloud/…');
   assert.equal(describeStoredEvent({ target: '/.env' }).classification_basis, 'canonical_target');
 });

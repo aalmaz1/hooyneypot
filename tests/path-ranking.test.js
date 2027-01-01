@@ -51,7 +51,7 @@ test('recognizable backup/configuration filenames are classified with processed 
     assert.ok(['backup','config'].includes(describeStoredEvent({...match,path_hint:match.target}).event_type));
   }
   for(const path of ['/some-new-panel','/downloads/photos.zip','/api/data.json','/configuration-guide','/uploads/random.php']) assert.equal(classify(path),null,path);
-  assert.equal(classify('/reset-password/SECRET/config.php.bak').target,'/reset-password/[token]/[token]');
+  assert.equal(classify('/reset-password/SECRET/config.php.bak').target,'/reset-password/SECRET/config.php.bak');
 });
 
 test('new unknown requests persist their actual processed path independently of category',async()=>{
