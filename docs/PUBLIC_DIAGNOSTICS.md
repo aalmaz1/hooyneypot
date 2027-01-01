@@ -57,7 +57,7 @@ Percent-encoded request paths are normalized with the same bounded three-round d
 
 ## Full request paths (no new migration)
 
-`lib/path-sanitizer.js` exports `fullRequestPath` for event storage and display. `sanitizePublicPath` remains only for canonical classification hints; it is not applied to the public event path.
+`lib/path-sanitizer.js` exports `fullRequestPath` for event storage and display. `sanitizePublicPath` now uses the same full-path behavior for canonical classification targets as well; neither function masks, replaces or truncates path segments.
 
 - The complete path is retained without segment masking or truncation, including identifier-, token-, email-shaped and percent-encoded segments.
 - Query and fragment text is removed. Percent-encoding in the path itself is preserved rather than decoded for publication.
